@@ -15,7 +15,7 @@
 | Repository | [Laya fork, `feat/k-state-encoding`](https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding) |
 | Experiment project | [CoreWeave Forge / W&B project](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding) |
 | Public W&B report | [Add the report URL printed by `notebooks/create_laya_wandb_report.ipynb`; verify in a private browser window] |
-| Final report | [`deliverables/Evaluating_K_State_Encoding_for_Multi_Question_Inference_with_Laya.tex`](deliverables/) |
+| Final report | [`main.tex`](deliverables/overleaf_report/main.tex); Overleaf files are in [`deliverables/overleaf_report/`](deliverables/overleaf_report/) |
 | Final presentation | [`deliverables/Laya_KState_Encoding_HPML_Final.pptx`](deliverables/) |
 
 ## 1. Problem statement
@@ -71,7 +71,8 @@ Three benchmark runs were completed: repeat IDs 5–7 with sample seeds 16–18.
 │   ├── analysis/                     # summaries and paired bootstrap intervals
 │   ├── figures/                      # quality, latency, and GPU utilization plots
 │   └── profiling/                    # trace index, metadata, operator summary
-└── deliverables/                     # report source and final presentation
+└── deliverables/                     # report project files and final presentation
+    └── overleaf_report/              # main.tex, references.bib, and README
 ```
 
 ## 6. How to reproduce

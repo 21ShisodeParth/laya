@@ -35,7 +35,7 @@ pds2144@columbia.edu}
 \end{center}
 
 \begin{abstract}
-[Summarize the problem, method, main quantitative result, and conclusion after the seeded runs are complete.]
+[Write a short summary of the question, approach, main result from Table~\ref{tab:headline}, and your conclusion.]
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -65,6 +65,8 @@ The benchmarks span different repeated-decision workloads. Jigsaw asks for multi
 We use the English \texttt{convaiinnovations/laya} checkpoint in inference mode with the eager backend; model weights are not fine-tuned. We evaluate the checkpoint at revision \texttt{ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5}. For a state with \(n\) questions, \(k=n\) is the standard Laya baseline. For \(k<n\), the questions are grouped using deterministic cosine similarity over character-trigram representations of their rendered question text. Each group is packed into an encoder sequence with one copy of the state, so \(k\) is the number of grouped encodings per state. This is not reuse of a question-independent cached state representation.
 
 For \(k=0\), we evaluate the cached-state path: Laya encodes the state once without question context, then reuses its key/value cache while processing each question head. This differs from positive-\(k\) grouped encoding, where question heads and the state are packed together.
+
+\noindent\textbf{In plain language.} $k$ is the number of encodings used for the same document. With $k=n$, each question gets its own document encoding. With $k=1$, all questions are grouped around one document encoding. The separate $k=0$ condition encodes the document without questions and reuses that cached representation. We compare how quickly each setting answers questions and how often its answers match the benchmark labels.
 
 
 \begin{figure}[!htbp]
@@ -186,10 +188,52 @@ The three saved benchmark sessions ran on an NVIDIA Tesla T4 GPU using FP16 infe
 The separate profiler capture contains 16 Chrome traces covering four benchmarks and four conditions, with one warm-up and one profiled call per workload-condition pair. These traces are diagnostic evidence and are not used as benchmark latency estimates.
 \section{Experimental Results}
 \label{sec:results}
-The tables report the saved runs for repeat IDs 5--7 (sample seeds 16--18). Quality values are mean $\pm$ sample standard deviation across the three repeats; the paired bootstrap intervals are shown separately in Appendix~\ref{app:bootstrap}. Performance and GPU summaries are arithmetic means of the three repeat-level summaries. Results are within-benchmark because the tasks use different metrics and input sizes.
+The main table compares the independent baseline ($k=n$) with the fully shared setting ($k=1$). Each quality score and median latency is the mean of three repeat-level summaries (repeat IDs 5--7). The difference is $k=1$ minus baseline. The detailed table includes the half-shared and cached-state settings; paired bootstrap intervals are in Appendix~\ref{app:bootstrap}.
 
-\subsection{Quality Results}
-[Write a concise comparison of the primary quality metrics and paired intervals. Discuss the result patterns in your own words.]
+\subsection{Main comparison}
+In these runs, $k=1$ had lower median latency than the independent baseline on all four benchmarks. The quality differences vary by benchmark, so read each row within its own task and metric.
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Simple comparison of the independent baseline and fully shared encoding. The latency speedup is the displayed mean baseline p50 divided by the displayed mean $k=1$ p50.}
+\label{tab:headline}
+\begin{tabular}{llrrrrl}
+\toprule
+Benchmark & Quality metric & Score $k=n$ & Score $k=1$ & $\Delta$ & p50 latency (ms), $k=n \to k=1$ & Speedup \\
+\midrule
+Jigsaw & ROC-AUC & 0.961 & 0.957 & -0.004 & $51.5\;\to\;46.4$ & 1.11$\times$ \\
+DailyDialog & positive-class F1 & 0.224 & 0.221 & -0.003 & $251.0\;\to\;85.1$ & 2.95$\times$ \\
+ContractNLI & macro-F1 & 0.317 & 0.307 & -0.010 & $3564.5\;\to\;600.2$ & 5.94$\times$ \\
+MultiRC & F1a & 0.613 & 0.612 & -0.001 & $1331.2\;\to\;470.2$ & 2.83$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\noindent\textbf{How to read the table.} Scores range from 0 to 1, with higher scores indicating better predictions. A negative $\Delta$ means the score was lower at $k=1$; a speedup above 1 means $k=1$ was faster. The score columns show means, not confidence intervals. Use the paired intervals in Appendix~\ref{app:bootstrap} to see uncertainty within each repeat. Those intervals are not pooled across repeats and are not adjusted for multiple comparisons.
+
+\subsection{Interpretation}
+[In your own words, say whether the measured quality changes are acceptable for this project. Refer to the bootstrap intervals and note one limitation.]
+
+\subsection{Other conditions and system measurements}
+The appendix contains the half-shared and cached-state results, p95 latency, throughput, GPU utilization, and memory measurements. This is an inference-only experiment, so training curves and hyperparameter sweeps do not apply.
+
+\section{Discussion}
+\label{sec:discussion}
+[In your own words, explain whether the speed gains justify the quality changes. Mention how the result varies by benchmark and one measurement limitation.]
+
+\section{Conclusion}
+\label{sec:conclusion}
+[State your answer to the research question and identify one next experiment.]
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendices
+\section{Full Results by Condition}
+\label{app:detailed}
+This appendix is for readers who want the full condition-by-condition measurements. In the tables, $k=n$ is the independent baseline, positive $k<n$ groups questions, and $k=0$ is the separate cached-state method.
 
 \begin{table*}[!t]
 \centering
@@ -220,9 +264,6 @@ MultiRC & Cached state ($k=0$) & F1a & 0.623 $\pm$ 0.000 & +0.010 $\pm$ 0.000 \\
 \bottomrule
 \end{tabular}
 \end{table*}
-
-\subsection{Latency, Throughput, and Memory}
-[Describe the latency, throughput, and memory measurements in your own words.]
 
 \begin{table*}[!t]
 \centering
@@ -284,21 +325,6 @@ MultiRC & Cached state ($k=0$) & 50.9 & 84.3 & 12.42 \\
 \end{tabular}
 \end{table*}
 
-\subsection{Quality--Performance Trade-offs}
-[State which conditions, if any, meet the project's quality tolerance. Support the assessment with the per-repeat bootstrap intervals and the measured performance values.]
-
-\section{Discussion}
-\label{sec:discussion}
-[Interpret the results against the research question. Discuss workload differences, measurement limits, class-level failures, truncation, and remaining uncertainty.]
-
-\section{Conclusion}
-\label{sec:conclusion}
-[State the main finding supported by the completed seeded runs and give concrete next steps.]
-
-\bibliographystyle{IEEEtran}
-\bibliography{references}
-
-\appendices
 \section{Paired Bootstrap Intervals}
 \label{app:bootstrap}
 The intervals below are paired document-cluster bootstrap 95\% intervals for the primary metric difference versus the independent baseline. Each interval is within one repeat and uses 1,000 resamples; it is not pooled across repeats or adjusted for multiple comparisons.

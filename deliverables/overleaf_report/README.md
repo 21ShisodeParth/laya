@@ -10,4 +10,4 @@ This Overleaf project keeps the original IEEE conference layout and file structu
 4. Replace the dashboard URL and author-written interpretation placeholders before submission.
 5. Export the PDF using the course's required filename.
 
-The report contains the measured quality, latency, throughput, GPU telemetry, and paired bootstrap tables for repeats 5--7. The benchmark runs were inference-only; no training curves or hyperparameter sweeps apply.
+The main Results section has a short baseline-versus-KSE comparison. The appendices contain all conditions, system measurements, and paired bootstrap intervals for repeats 5--7. The benchmark runs were inference-only; no training curves or hyperparameter sweeps apply.

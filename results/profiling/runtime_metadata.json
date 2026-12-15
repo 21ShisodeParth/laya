@@ -1,0 +1,187 @@
+{
+  "purpose": "diagnostic profiler capture only; not benchmark latency or quality results",
+  "created_utc": "2026-12-15T21:52:19.284847+00:00",
+  "source_run_url": "https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding/runs/0hdsazoi",
+  "repeat_id": 5,
+  "sample_seed": 16,
+  "model_id": "convaiinnovations/laya",
+  "model_revision": "ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5",
+  "repo_url": "https://github.com/21ShisodeParth/laya.git",
+  "repo_commit": "d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458",
+  "compatibility_patch_id": "modernbert_attention_heads_from_config_v1",
+  "compatibility_patch_sha256": "6168ab5d44e292a45f70673180e7a164440a9cbd8fec1646a2b98e4d1417b548",
+  "python_version": "3.13.18",
+  "torch_version": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "transformers_version": "5.24.1",
+  "expected_torch_version": "2.14.1+cu130",
+  "expected_cuda_version": "13.0",
+  "torch_version_matches_source_run": true,
+  "cuda_version_matches_source_run": true,
+  "gpu_name": "Tesla T4",
+  "gpu_total_memory_gib": 14.563,
+  "profiled_calls_per_condition": 1,
+  "warmup_calls_per_condition": 1,
+  "traces": [
+    {
+      "benchmark": "jigsaw",
+      "condition": "cached_k0",
+      "k": 0,
+      "question_count": 6,
+      "document_id": "59edf778a3c08cca",
+      "state_tokens": 35,
+      "max_len": 539,
+      "trace_file": "traces/jigsaw__cached_k0__k0.json"
+    },
+    {
+      "benchmark": "jigsaw",
+      "condition": "fully_shared",
+      "k": 1,
+      "question_count": 6,
+      "document_id": "59edf778a3c08cca",
+      "state_tokens": 35,
+      "max_len": 539,
+      "trace_file": "traces/jigsaw__fully_shared__k1.json"
+    },
+    {
+      "benchmark": "jigsaw",
+      "condition": "half_shared",
+      "k": 3,
+      "question_count": 6,
+      "document_id": "59edf778a3c08cca",
+      "state_tokens": 35,
+      "max_len": 539,
+      "trace_file": "traces/jigsaw__half_shared__k3.json"
+    },
+    {
+      "benchmark": "jigsaw",
+      "condition": "independent",
+      "k": 6,
+      "question_count": 6,
+      "document_id": "59edf778a3c08cca",
+      "state_tokens": 35,
+      "max_len": 539,
+      "trace_file": "traces/jigsaw__independent__k6.json"
+    },
+    {
+      "benchmark": "daily_dialog",
+      "condition": "cached_k0",
+      "k": 0,
+      "question_count": 21,
+      "document_id": "dailydialog-validation-221",
+      "state_tokens": 24,
+      "max_len": 892,
+      "trace_file": "traces/daily_dialog__cached_k0__k0.json"
+    },
+    {
+      "benchmark": "daily_dialog",
+      "condition": "fully_shared",
+      "k": 1,
+      "question_count": 21,
+      "document_id": "dailydialog-validation-221",
+      "state_tokens": 24,
+      "max_len": 892,
+      "trace_file": "traces/daily_dialog__fully_shared__k1.json"
+    },
+    {
+      "benchmark": "daily_dialog",
+      "condition": "half_shared",
+      "k": 11,
+      "question_count": 21,
+      "document_id": "dailydialog-validation-221",
+      "state_tokens": 24,
+      "max_len": 892,
+      "trace_file": "traces/daily_dialog__half_shared__k11.json"
+    },
+    {
+      "benchmark": "daily_dialog",
+      "condition": "independent",
+      "k": 21,
+      "question_count": 21,
+      "document_id": "dailydialog-validation-221",
+      "state_tokens": 24,
+      "max_len": 892,
+      "trace_file": "traces/daily_dialog__independent__k21.json"
+    },
+    {
+      "benchmark": "contract_nli",
+      "condition": "cached_k0",
+      "k": 0,
+      "question_count": 17,
+      "document_id": "1",
+      "state_tokens": 3254,
+      "max_len": 5234,
+      "trace_file": "traces/contract_nli__cached_k0__k0.json"
+    },
+    {
+      "benchmark": "contract_nli",
+      "condition": "fully_shared",
+      "k": 1,
+      "question_count": 17,
+      "document_id": "1",
+      "state_tokens": 3254,
+      "max_len": 5234,
+      "trace_file": "traces/contract_nli__fully_shared__k1.json"
+    },
+    {
+      "benchmark": "contract_nli",
+      "condition": "half_shared",
+      "k": 9,
+      "question_count": 17,
+      "document_id": "1",
+      "state_tokens": 3254,
+      "max_len": 5234,
+      "trace_file": "traces/contract_nli__half_shared__k9.json"
+    },
+    {
+      "benchmark": "contract_nli",
+      "condition": "independent",
+      "k": 17,
+      "question_count": 17,
+      "document_id": "1",
+      "state_tokens": 3254,
+      "max_len": 5234,
+      "trace_file": "traces/contract_nli__independent__k17.json"
+    },
+    {
+      "benchmark": "multirc",
+      "condition": "cached_k0",
+      "k": 0,
+      "question_count": 20,
+      "document_id": "0",
+      "state_tokens": 179,
+      "max_len": 1400,
+      "trace_file": "traces/multirc__cached_k0__k0.json"
+    },
+    {
+      "benchmark": "multirc",
+      "condition": "fully_shared",
+      "k": 1,
+      "question_count": 20,
+      "document_id": "0",
+      "state_tokens": 179,
+      "max_len": 1400,
+      "trace_file": "traces/multirc__fully_shared__k1.json"
+    },
+    {
+      "benchmark": "multirc",
+      "condition": "half_shared",
+      "k": 10,
+      "question_count": 20,
+      "document_id": "0",
+      "state_tokens": 179,
+      "max_len": 1400,
+      "trace_file": "traces/multirc__half_shared__k10.json"
+    },
+    {
+      "benchmark": "multirc",
+      "condition": "independent",
+      "k": 20,
+      "question_count": 20,
+      "document_id": "0",
+      "state_tokens": 179,
+      "max_len": 1400,
+      "trace_file": "traces/multirc__independent__k20.json"
+    }
+  ]
+}

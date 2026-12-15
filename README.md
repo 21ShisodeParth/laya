@@ -1,3 +1,131 @@
+# HPML Final Project: K-State Encoding for Multi-Question Inference with Laya
+
+> **Course:** COMS 6998 High Performance Machine Learning, Columbia University
+> **Semester:** Fall 2026
+> **Team:** 6 — Parth Shisode (pds2144, GitHub: [@21ShisodeParth](https://github.com/21ShisodeParth))
+
+## Team contribution
+
+**Parth Shisode:** [Add your own 2–4 sentence contribution statement: what you built or measured, the files you worked on, and which workflow steps you led. The course requires this statement to be written by the team member.]
+
+## Submission links
+
+| Item | Link |
+| --- | --- |
+| Repository | [Laya fork, `feat/k-state-encoding`](https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding) |
+| Experiment project | [CoreWeave Forge / W&B project](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding) |
+| Public W&B report | [Add the report URL printed by `notebooks/create_laya_wandb_report.ipynb`; verify in a private browser window] |
+| Final report | [`deliverables/Evaluating_K_State_Encoding_for_Multi_Question_Inference_with_Laya.tex`](deliverables/) |
+| Final presentation | [`deliverables/Laya_KState_Encoding_HPML_Final.pptx`](deliverables/) |
+
+## 1. Problem statement
+
+This is an inference-only study of repeated decisions over the same text. It evaluates whether Laya's K-state encoding can change the time and memory needed to answer multiple questions about one state while preserving task quality. The workloads are Jigsaw, DailyDialog, ContractNLI, and MultiRC.
+
+## 2. Model and setup
+
+- **Model:** `convaiinnovations/laya`, ModernBERT encoder, inference mode; no fine-tuning.
+- **Checkpoint revision:** `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`.
+- **Framework/hardware:** PyTorch `2.14.1+cu130`, CUDA `13.0`, NVIDIA Tesla T4, FP16 inference, eager backend. The profiler capture separately records Transformers `5.24.1`; the benchmark archives do not include an exact Transformers version.
+- **Laya source:** fork commit `d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458`.
+- **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Dataset source details and citations are in the final report; raw source datasets are not committed.
+- **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments carry CC BY-SA 3.0 terms ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([dataset source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE refers users to each task’s original license; the MultiRC/SuperGLUE FAQ does not state a separate MultiRC license ([FAQ](https://super.gluebenchmark.com/faq/)). Raw datasets are not included here.
+- **Environment:** `.env.example` documents W&B settings only. `requirements-hpml.txt` records the versions confirmed in the profiler capture and the analysis packages; see its note about the missing benchmark Transformers pin.
+
+## 3. Baseline, bottleneck, and optimization
+
+The baseline is independent inference (`k=n`), where each question has its own state encoding. Conditions are half-shared (`k=ceil(n/2)`), fully shared (`k=1`), and cached-state (`k=0`, a separate path). The benchmark runs and diagnostic Chrome traces are linked from the W&B project; see `results/profiling/README.txt` for how to open the trace files. **Add your own profiler-based bottleneck explanation and optimization hypothesis here after reviewing those traces.**
+
+## 4. Results summary
+
+Three benchmark runs were completed: repeat IDs 5–7 with sample seeds 16–18. Values below are the mean across the three repeat-level summaries; quality changes are paired against the independent condition. Full per-repeat values and 1,000-resample paired bootstrap intervals are in `results/analysis/`.
+
+| Benchmark | Condition | Quality score | Paired change vs. independent | p50 latency (ms) |
+| --- | --- | ---: | ---: | ---: |
+| Jigsaw | Independent (`k=n`) | 0.961 ROC-AUC | — | 51.5 |
+| Jigsaw | Fully shared (`k=1`) | 0.957 ROC-AUC | −0.004 | 46.4 |
+| DailyDialog | Independent (`k=n`) | 0.224 positive-class question F1 | — | 251.0 |
+| DailyDialog | Fully shared (`k=1`) | 0.221 positive-class question F1 | −0.003 | 85.1 |
+| ContractNLI | Independent (`k=n`) | 0.317 macro-F1 | — | 3,564.5 |
+| ContractNLI | Fully shared (`k=1`) | 0.307 macro-F1 | −0.010 | 600.2 |
+| MultiRC | Independent (`k=n`) | 0.613 F1a | — | 1,331.2 |
+| MultiRC | Fully shared (`k=1`) | 0.612 F1a | −0.001 | 470.2 |
+
+**Measurement method:** one GPU-instrumented benchmark execution for each repeat/seed pair; within each execution, conditions share the sampled inputs and token budgets. The posthoc notebook uses 1,000 paired document-cluster resamples within each repeat. GPU utilization is sampled every second. Training/validation curves and hyperparameter sweeps do not apply: this project performs inference only and ran no sweeps.
+
+**Student-written result interpretation:** [Add a short interpretation based on the bootstrap intervals and profiler evidence.]
+
+## 5. Repository structure
+
+```text
+.
+├── README.md                         # this HPML section, then the original Laya README
+├── .env.example                      # W&B variable names; no credential
+├── requirements-hpml.txt             # recorded runtime versions and analysis packages
+├── notebooks/
+│   ├── reproduce_k_state_benchmarks.ipynb
+│   ├── laya_posthoc_bootstrap.ipynb
+│   ├── create_laya_wandb_report.ipynb
+│   └── k_state_encoding_intro.ipynb
+├── results/
+│   ├── analysis/                     # summaries and paired bootstrap intervals
+│   ├── figures/                      # quality, latency, and GPU utilization plots
+│   └── profiling/                    # trace index, metadata, operator summary
+└── deliverables/                     # report source and final presentation
+```
+
+## 6. How to reproduce
+
+Use a Colab GPU runtime and open `notebooks/reproduce_k_state_benchmarks.ipynb`. It runs the benchmark suite and exports one result ZIP; the full suite takes substantially longer than the intro demo. For the saved repeats, use `notebooks/laya_posthoc_bootstrap.ipynb` with the three result ZIPs. For a short introduction that compares eight ContractNLI examples at `k=n` and `k=1`, open `notebooks/k_state_encoding_intro.ipynb`.
+
+Open the Chrome trace JSON files in the profiler artifact with [Perfetto](https://ui.perfetto.dev/). The capture is diagnostic and is not a latency benchmark. W&B authentication in Colab uses the `WANDB_API_KEY` secret; no key belongs in this repository.
+
+## 7. Experiment tracking
+
+- **Platform:** CoreWeave Forge / Weights & Biases.
+- **Project:** [laya-k-state-encoding](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding).
+- **Runs:** repeat 5 / seed 16 [`0hdsazoi`](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding/runs/0hdsazoi); repeat 6 / seed 17 [`vmit2vv2`](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding/runs/vmit2vv2); repeat 7 / seed 18 [`1fpv9l95`](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding/runs/1fpv9l95).
+- **Public report:** [Add URL after running `create_laya_wandb_report.ipynb` and setting public access].
+- **Logged data:** configuration, quality and latency tables, GPU utilization/memory time series, and raw-result artifacts are present on the benchmark runs. The report notebook adds the posthoc bootstrap tables, plots, and profiler artifact.
+
+## 8. Correctness, trade-offs, and observations
+
+The same sampled documents and predictions are paired across conditions within a repeat. The bootstrap resamples documents as clusters and keeps each document's decisions together. DailyDialog's primary measure is mean positive-class F1 across its 21 question prompts (`macro_question_f1`); the full analysis also includes MultiRC EMq.
+
+**Your evidence-based observations:** [Write 3–6 bullets in your own words after reviewing `paired_bootstrap_intervals.csv`, `performance_by_repeat.csv`, the GPU samples, and profiler traces. Explain your bottleneck/performance reasoning here; do not copy a generated interpretation.]
+
+Figures: `results/figures/quality_by_condition.png`, `results/figures/latency_p50.png`, and `results/figures/gpu_utilization.png`.
+
+## 9. AI use disclosure
+
+**Did this team use AI?** Yes.
+
+| Tool | Use | Files or sections affected | Verification |
+| --- | --- | --- | --- |
+| ChatGPT / Codex | Code and notebook preparation/debugging; organizing saved measurements into tables and figures; editing report, slides, and README drafts | Analysis/report notebooks, `results/analysis/`, report, presentation, this README | Parth must review the code and data against the saved run outputs, write the interpretation and conclusions, and revise this disclosure so it matches the actual use and checks performed. |
+
+ChatGPT/Codex assisted with code and notebook preparation and debugging, organized saved measurements into tables and figures, and edited the report, slides, and README. The author must verify each generated item against source files, write the interpretation and conclusions, and revise this disclosure to match the actual tools, uses, and checks.
+
+By submitting, the team confirms that the analysis, interpretations, and conclusions are the student's own and that AI assistance is disclosed. **Use the same disclosure in the final report appendix.**
+
+## 10. License and citation
+
+This fork retains the upstream Laya license; see [`LICENSE`](LICENSE). Dataset licenses and citations are listed in the report.
+
+```bibtex
+@misc{shisode2026kstate,
+  title  = {K-State Encoding for Multi-Question Inference with Laya},
+  author = {Shisode, Parth},
+  year   = {2026},
+  note   = {HPML Fall 2026 Final Project, Columbia University},
+  url    = {https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding}
+}
+```
+
+**Contact:** [Open a GitHub issue](https://github.com/21ShisodeParth/laya/issues).
+
+---
+
 # Fork experiment: k-state encoding
 
 > This section documents fork-specific experimental code. The upstream Laya README begins below the divider.
@@ -52,7 +180,7 @@ Question-head work:    k=n  █          k=1  █     k=0  █
 | K/V cache | `encode_state_kv()` captures post-RoPE K/V per layer; `encode_head_with_state_cache()` reuses them; `encode_query_unaware_reference()` is the one-pass asymmetric reference | Implemented for Transformers 5 ModernBERT SDPA |
 | Agent integration | `Agent.predict_k_state()` dispatches grouped, mask-only k=0, cached k=0, and exact baseline k=n paths | Implemented as an opt-in eager-only API |
 | Layer cutoff | Apply query-unaware masks only in the first L encoder layers | Not implemented |
-| Profiling | `bench/k_state.py` profiles baseline, grouped, mask-only k=0, and cached k=0 | Harness implemented; T4 measurements pending |
+| Profiling | `bench/k_state.py` and the submitted capture provide diagnostic T4 traces for the four benchmark workloads and four inference modes | Trace capture and benchmark summaries are in `results/profiling/` and the W&B project |
 
 The `oracle` grouping method is limited to eight questions by default because it enumerates balanced assignments. Cosine grouping uses normalized character trigrams and has no embedding model dependency.
 

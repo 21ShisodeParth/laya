@@ -1,0 +1,162 @@
+[
+  {
+    "benchmark": "jigsaw",
+    "condition": "cached_k0",
+    "k": 0,
+    "question_count": 6,
+    "document_id": "59edf778a3c08cca",
+    "state_tokens": 35,
+    "max_len": 539,
+    "trace_file": "traces/jigsaw__cached_k0__k0.json"
+  },
+  {
+    "benchmark": "jigsaw",
+    "condition": "fully_shared",
+    "k": 1,
+    "question_count": 6,
+    "document_id": "59edf778a3c08cca",
+    "state_tokens": 35,
+    "max_len": 539,
+    "trace_file": "traces/jigsaw__fully_shared__k1.json"
+  },
+  {
+    "benchmark": "jigsaw",
+    "condition": "half_shared",
+    "k": 3,
+    "question_count": 6,
+    "document_id": "59edf778a3c08cca",
+    "state_tokens": 35,
+    "max_len": 539,
+    "trace_file": "traces/jigsaw__half_shared__k3.json"
+  },
+  {
+    "benchmark": "jigsaw",
+    "condition": "independent",
+    "k": 6,
+    "question_count": 6,
+    "document_id": "59edf778a3c08cca",
+    "state_tokens": 35,
+    "max_len": 539,
+    "trace_file": "traces/jigsaw__independent__k6.json"
+  },
+  {
+    "benchmark": "daily_dialog",
+    "condition": "cached_k0",
+    "k": 0,
+    "question_count": 21,
+    "document_id": "dailydialog-validation-221",
+    "state_tokens": 24,
+    "max_len": 892,
+    "trace_file": "traces/daily_dialog__cached_k0__k0.json"
+  },
+  {
+    "benchmark": "daily_dialog",
+    "condition": "fully_shared",
+    "k": 1,
+    "question_count": 21,
+    "document_id": "dailydialog-validation-221",
+    "state_tokens": 24,
+    "max_len": 892,
+    "trace_file": "traces/daily_dialog__fully_shared__k1.json"
+  },
+  {
+    "benchmark": "daily_dialog",
+    "condition": "half_shared",
+    "k": 11,
+    "question_count": 21,
+    "document_id": "dailydialog-validation-221",
+    "state_tokens": 24,
+    "max_len": 892,
+    "trace_file": "traces/daily_dialog__half_shared__k11.json"
+  },
+  {
+    "benchmark": "daily_dialog",
+    "condition": "independent",
+    "k": 21,
+    "question_count": 21,
+    "document_id": "dailydialog-validation-221",
+    "state_tokens": 24,
+    "max_len": 892,
+    "trace_file": "traces/daily_dialog__independent__k21.json"
+  },
+  {
+    "benchmark": "contract_nli",
+    "condition": "cached_k0",
+    "k": 0,
+    "question_count": 17,
+    "document_id": "1",
+    "state_tokens": 3254,
+    "max_len": 5234,
+    "trace_file": "traces/contract_nli__cached_k0__k0.json"
+  },
+  {
+    "benchmark": "contract_nli",
+    "condition": "fully_shared",
+    "k": 1,
+    "question_count": 17,
+    "document_id": "1",
+    "state_tokens": 3254,
+    "max_len": 5234,
+    "trace_file": "traces/contract_nli__fully_shared__k1.json"
+  },
+  {
+    "benchmark": "contract_nli",
+    "condition": "half_shared",
+    "k": 9,
+    "question_count": 17,
+    "document_id": "1",
+    "state_tokens": 3254,
+    "max_len": 5234,
+    "trace_file": "traces/contract_nli__half_shared__k9.json"
+  },
+  {
+    "benchmark": "contract_nli",
+    "condition": "independent",
+    "k": 17,
+    "question_count": 17,
+    "document_id": "1",
+    "state_tokens": 3254,
+    "max_len": 5234,
+    "trace_file": "traces/contract_nli__independent__k17.json"
+  },
+  {
+    "benchmark": "multirc",
+    "condition": "cached_k0",
+    "k": 0,
+    "question_count": 20,
+    "document_id": "0",
+    "state_tokens": 179,
+    "max_len": 1400,
+    "trace_file": "traces/multirc__cached_k0__k0.json"
+  },
+  {
+    "benchmark": "multirc",
+    "condition": "fully_shared",
+    "k": 1,
+    "question_count": 20,
+    "document_id": "0",
+    "state_tokens": 179,
+    "max_len": 1400,
+    "trace_file": "traces/multirc__fully_shared__k1.json"
+  },
+  {
+    "benchmark": "multirc",
+    "condition": "half_shared",
+    "k": 10,
+    "question_count": 20,
+    "document_id": "0",
+    "state_tokens": 179,
+    "max_len": 1400,
+    "trace_file": "traces/multirc__half_shared__k10.json"
+  },
+  {
+    "benchmark": "multirc",
+    "condition": "independent",
+    "k": 20,
+    "question_count": 20,
+    "document_id": "0",
+    "state_tokens": 179,
+    "max_len": 1400,
+    "trace_file": "traces/multirc__independent__k20.json"
+  }
+]

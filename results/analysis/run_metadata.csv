@@ -1,0 +1,4 @@
+repeat_id,sample_seed,source_zip,model_id,laya_commit,gpu
+5,16,laya_k_state_benchmark_results_repeat5 (1).zip,convaiinnovations/laya,d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458,Tesla T4
+6,17,laya_k_state_benchmark_results_repeat6 (3).zip,convaiinnovations/laya,d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458,Tesla T4
+7,18,laya_k_state_benchmark_results_repeat7 (3).zip,convaiinnovations/laya,d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458,Tesla T4

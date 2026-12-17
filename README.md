@@ -2,116 +2,122 @@
 
 > **Course:** COMS 6998 High Performance Machine Learning, Columbia University
 > **Semester:** Fall 2026
-> **Team:** 6 — Parth Shisode (pds2144, GitHub: [@21ShisodeParth](https://github.com/21ShisodeParth))
+> **Team:** 6 — Parth Shisode (pds2144, [@21ShisodeParth](https://github.com/21ShisodeParth))
 
 ## Team contribution
 
-**Parth Shisode:** [Add your own 2–4 sentence contribution statement: what you built or measured, the files you worked on, and which workflow steps you led. The course requires this statement to be written by the team member.]
+**Individual project:** Team 6 consists of Parth Shisode; the project was completed individually.
 
 ## Submission links
 
 | Item | Link |
 | --- | --- |
-| Repository | [Laya fork, `feat/k-state-encoding`](https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding) |
-| Experiment project | [CoreWeave Forge / W&B project](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding) |
-| Public W&B report | [Add the report URL printed by `notebooks/create_laya_wandb_report.ipynb`; verify in a private browser window] |
-| Final report | [`main.tex`](deliverables/overleaf_report/main.tex); Overleaf files are in [`deliverables/overleaf_report/`](deliverables/overleaf_report/) |
-| Final presentation | [`deliverables/Laya_KState_Encoding_HPML_Final.pptx`](deliverables/) |
+| Public repository | [Laya fork, `feat/k-state-encoding`](https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding) |
+| W&B project | [Laya K-State Encoding — migrated project](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated) |
+| Public W&B report | [Results and GPU traces](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x) |
+| Report PDF | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) |
+| Presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) |
 
 ## 1. Problem statement
 
-This is an inference-only study of repeated decisions over the same text. It evaluates whether Laya's K-state encoding can change the time and memory needed to answer multiple questions about one state while preserving task quality. The workloads are Jigsaw, DailyDialog, ContractNLI, and MultiRC.
+This inference-only study measures whether Laya's K-state encoding reduces the latency and memory cost of answering multiple questions about the same text while maintaining task quality. It evaluates Jigsaw, DailyDialog, ContractNLI, and MultiRC.
 
 ## 2. Model and setup
 
-- **Model:** `convaiinnovations/laya`, ModernBERT encoder, inference mode; no fine-tuning.
+- **Model:** `convaiinnovations/laya` with ModernBERT; inference only, no fine-tuning.
 - **Checkpoint revision:** `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`.
-- **Framework/hardware:** PyTorch `2.14.1+cu130`, CUDA `13.0`, NVIDIA Tesla T4, FP16 inference, eager backend. The profiler capture separately records Transformers `5.24.1`; the benchmark archives do not include an exact Transformers version.
-- **Laya source:** fork commit `d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458`.
-- **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Dataset source details and citations are in the final report; raw source datasets are not committed.
-- **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments carry CC BY-SA 3.0 terms ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([dataset source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE refers users to each task’s original license; the MultiRC/SuperGLUE FAQ does not state a separate MultiRC license ([FAQ](https://super.gluebenchmark.com/faq/)). Raw datasets are not included here.
-- **Environment:** `.env.example` documents W&B settings only. `requirements-hpml.txt` records the versions confirmed in the profiler capture and the analysis packages; see its note about the missing benchmark Transformers pin.
+- **Hardware:** one NVIDIA Tesla T4, FP16, eager backend, ModernBERT SDPA.
+- **Recorded runtime:** PyTorch `2.14.1+cu130`, CUDA `13.0`. The benchmark archives do not include the exact Transformers version; the separate profiler capture reports Transformers `5.24.1` and is identified separately in the report.
+- **Environment note:** `requirements-hpml.txt` records profiler-confirmed PyTorch and Transformers versions plus analysis dependencies. The benchmark archive omitted its exact Transformers version, so the profiler pin is not represented as the benchmark runtime.
+- **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Raw datasets are not committed.
+- **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments use CC BY-SA 3.0 ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE points to the original task licenses ([FAQ](https://super.gluebenchmark.com/faq/)).
 
 ## 3. Baseline, bottleneck, and optimization
 
-The baseline is independent inference (`k=n`), where each question has its own state encoding. Conditions are half-shared (`k=ceil(n/2)`), fully shared (`k=1`), and cached-state (`k=0`, a separate path). The benchmark runs and diagnostic Chrome traces are linked from the W&B project; see `results/profiling/README.txt` for how to open the trace files. **Add your own profiler-based bottleneck explanation and optimization hypothesis here after reviewing those traces.**
+The baseline is independent inference (`k=n`), where each question receives its own state encoding. The comparisons are half-shared (`k=ceil(n/2)`), fully shared (`k=1`), and cached state (`k=0`, a separate path). The optimization hypothesis is that positive-K grouping can reduce repeated state-side encoding work. The profiler report describes a selected ContractNLI trace in which the CUDA range, attention time, and matrix-multiply time are lower at `k=1`; single-call traces for Jigsaw and DailyDialog do not follow the same pattern. These profiler calls are diagnostic, not the benchmark latency measurements. Details and trace links are in the [public report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x) and `results/profiling/`.
 
 ## 4. Results summary
 
-Three benchmark runs were completed: repeat IDs 5–7 with sample seeds 16–18. Values below are the mean across the three repeat-level summaries; quality changes are paired against the independent condition. Full per-repeat values and 1,000-resample paired bootstrap intervals are in `results/analysis/`.
+Three benchmark runs were completed: repeat IDs 5–7, with sample seeds 16–18. Values below are means across repeat-level summaries; `k=1` quality changes are paired against the independent baseline. See the [full analysis CSVs](results/analysis/) and [public W&B report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x).
 
-| Benchmark | Condition | Quality score | Paired change vs. independent | p50 latency (ms) |
-| --- | --- | ---: | ---: | ---: |
-| Jigsaw | Independent (`k=n`) | 0.961 ROC-AUC | — | 51.5 |
-| Jigsaw | Fully shared (`k=1`) | 0.957 ROC-AUC | −0.004 | 46.4 |
-| DailyDialog | Independent (`k=n`) | 0.224 positive-class question F1 | — | 251.0 |
-| DailyDialog | Fully shared (`k=1`) | 0.221 positive-class question F1 | −0.003 | 85.1 |
-| ContractNLI | Independent (`k=n`) | 0.317 macro-F1 | — | 3,564.5 |
-| ContractNLI | Fully shared (`k=1`) | 0.307 macro-F1 | −0.010 | 600.2 |
-| MultiRC | Independent (`k=n`) | 0.613 F1a | — | 1,331.2 |
-| MultiRC | Fully shared (`k=1`) | 0.612 F1a | −0.001 | 470.2 |
+| Benchmark | Quality, `k=n` → `k=1` | p50 latency (ms), `k=n` → `k=1` | Speedup |
+| --- | ---: | ---: | ---: |
+| Jigsaw · mean ROC-AUC | 0.961 → 0.957 (−0.004) | 51.5 → 46.4 | 1.11× |
+| DailyDialog · positive-class question F1 | 0.224 → 0.221 (−0.003) | 251.0 → 85.1 | 2.95× |
+| ContractNLI · macro-F1 | 0.317 → 0.307 (−0.010) | 3,564.5 → 600.2 | 5.94× |
+| MultiRC · F1a | 0.613 → 0.612 (−0.001) | 1,331.2 → 470.2 | 2.83× |
 
-**Measurement method:** one GPU-instrumented benchmark execution for each repeat/seed pair; within each execution, conditions share the sampled inputs and token budgets. The posthoc notebook uses 1,000 paired document-cluster resamples within each repeat. GPU utilization is sampled every second. Training/validation curves and hyperparameter sweeps do not apply: this project performs inference only and ran no sweeps.
+System measurements are logged for all four settings. This table compares the baseline and `k=1`; memory is peak PyTorch allocated memory (p95), and GPU utilization is device-wide mean utilization from approximately one-second sampling.
 
-**Student-written result interpretation:** [Add a short interpretation based on the bootstrap intervals and profiler evidence.]
+| Benchmark | Decisions/s, `k=n` → `k=1` | Allocated GiB, `k=n` → `k=1` | GPU util. %, `k=n` → `k=1` | Device VRAM p95 GiB, `k=n` → `k=1` |
+| --- | ---: | ---: | ---: | ---: |
+| Jigsaw | 90.8 → 115.8 | 2.32 → 2.24 | 51.0 → 48.4 | 7.79 → 7.79 |
+| DailyDialog | 78.7 → 241.3 | 2.47 → 2.26 | 76.2 → 70.1 | 7.80 → 7.80 |
+| ContractNLI | 3.8 → 24.0 | 5.38 → 4.06 | 99.1 → 93.6 | 12.34 → 12.34 |
+| MultiRC | 35.9 → 102.1 | 3.92 → 3.18 | 95.7 → 79.6 | 12.42 → 12.42 |
+
+**Measurement method:** three GPU-instrumented runs used repeat IDs 5–7 and sample seeds 16–18. Conditions used paired inputs within each repeat. The posthoc analysis used 1,000 paired document-cluster bootstrap resamples per repeat. Training and validation curves do not apply because the study is inference-only; no hyperparameter sweep was run.
+
+**Headline result:** Fully shared encoding lowered mean p50 latency by 1.11×–5.94× across the four tasks, with small, task-dependent changes in the primary quality scores.
 
 ## 5. Repository structure
 
 ```text
 .
-├── README.md                         # this HPML section, then the original Laya README
-├── .env.example                      # W&B variable names; no credential
-├── requirements-hpml.txt             # recorded runtime versions and analysis packages
-├── notebooks/
-│   ├── reproduce_k_state_benchmarks.ipynb
-│   ├── laya_posthoc_bootstrap.ipynb
-│   ├── create_laya_wandb_report.ipynb
-│   └── k_state_encoding_intro.ipynb
+├── README.md
+├── .env.example
+├── requirements-hpml.txt
+├── laya/                         # Laya source and KSE implementation
+├── bench/                        # profiling / benchmark helpers
+├── notebooks/                    # benchmark, posthoc, dashboard, intro notebooks
 ├── results/
-│   ├── analysis/                     # summaries and paired bootstrap intervals
-│   ├── figures/                      # quality, latency, and GPU utilization plots
-│   └── profiling/                    # trace index, metadata, operator summary
-└── deliverables/                     # report project files and final presentation
-    └── overleaf_report/              # main.tex, references.bib, and README
+│   ├── analysis/                 # repeat summaries and bootstrap intervals
+│   ├── figures/                  # latency, quality, and GPU telemetry figures
+│   └── profiling/                # trace index and operator/runtime summaries
+└── deliverables/
+    ├── Team6_HPML_Final_Report.pdf
+    └── Team6_HPML_Final_Presentation.pptx
 ```
 
 ## 6. How to reproduce
 
-Use a Colab GPU runtime and open `notebooks/reproduce_k_state_benchmarks.ipynb`. It runs the benchmark suite and exports one result ZIP; the full suite takes substantially longer than the intro demo. For the saved repeats, use `notebooks/laya_posthoc_bootstrap.ipynb` with the three result ZIPs. For a short introduction that compares eight ContractNLI examples at `k=n` and `k=1`, open `notebooks/k_state_encoding_intro.ipynb`.
+1. Open [`notebooks/reproduce_k_state_benchmarks.ipynb`](notebooks/reproduce_k_state_benchmarks.ipynb) in Colab, select a GPU runtime, and run the notebook. Each execution produces one repeat ZIP; set the repeat ID and sample seed together.
+2. To reproduce the posthoc tables and paired bootstrap intervals without rerunning inference, open [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) and upload the three benchmark result ZIPs.
+3. Open [`notebooks/k_state_encoding_intro.ipynb`](notebooks/k_state_encoding_intro.ipynb) for the small beginner run. Use [`notebooks/create_laya_wandb_report.ipynb`](notebooks/create_laya_wandb_report.ipynb) to build the W&B report.
+4. Chrome trace JSON files are attached to the profiler artifact on the W&B report run; open them with [Perfetto](https://ui.perfetto.dev/).
 
-Open the Chrome trace JSON files in the profiler artifact with [Perfetto](https://ui.perfetto.dev/). The capture is diagnostic and is not a latency benchmark. W&B authentication in Colab uses the `WANDB_API_KEY` secret; no key belongs in this repository.
+Colab authentication uses the `WANDB_API_KEY` secret. Never commit a real key. The benchmark archives record PyTorch/CUDA/GPU details but omit the benchmark Transformers version, which limits exact environment reproduction; the separate profiler version is not substituted for it.
 
 ## 7. Experiment tracking
 
 - **Platform:** CoreWeave Forge / Weights & Biases.
-- **Project:** [laya-k-state-encoding](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding).
-- **Runs:** repeat 5 / seed 16 [`0hdsazoi`](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding/runs/0hdsazoi); repeat 6 / seed 17 [`vmit2vv2`](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding/runs/vmit2vv2); repeat 7 / seed 18 [`1fpv9l95`](https://forge.coreweave.com/wandb/parths21-columbia-university/laya-k-state-encoding/runs/1fpv9l95).
-- **Public report:** [Add URL after running `create_laya_wandb_report.ipynb` and setting public access].
-- **Logged data:** configuration, quality and latency tables, GPU utilization/memory time series, and raw-result artifacts are present on the benchmark runs. The report notebook adds the posthoc bootstrap tables, plots, and profiler artifact.
+- **Project:** [Laya K-State Encoding — migrated project](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated).
+- **Public report:** [Results and GPU traces](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x).
+- **Migrated benchmark runs:** repeat 5 / seed 16 [`bhrn0ua1`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/bhrn0ua1); repeat 6 / seed 17 [`53vjwgup`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/53vjwgup); repeat 7 / seed 18 [`cikbf29r`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/cikbf29r).
+- **Logged:** run configuration, task quality, latency, throughput, PyTorch memory, one-second device GPU utilization and VRAM samples, raw benchmark artifacts, posthoc summaries, paired bootstrap intervals, figures, and profiler traces. No training curves or sweep results apply.
 
 ## 8. Correctness, trade-offs, and observations
 
-The same sampled documents and predictions are paired across conditions within a repeat. The bootstrap resamples documents as clusters and keeps each document's decisions together. DailyDialog's primary measure is mean positive-class F1 across its 21 question prompts (`macro_question_f1`); the full analysis also includes MultiRC EMq.
+The same sampled documents and prompts are compared across K settings within each repeat. Bootstrap resampling keeps all decisions for a document together. MultiRC also retains exact match per question (EMq); its primary score is answer-option F1 (F1a).
 
-**Your evidence-based observations:** [Write 3–6 bullets in your own words after reviewing `paired_bootstrap_intervals.csv`, `performance_by_repeat.csv`, the GPU samples, and profiler traces. Explain your bottleneck/performance reasoning here; do not copy a generated interpretation.]
+- Fully shared encoding reduced mean p50 latency on all four tasks; the speedup ranged from 1.11× on Jigsaw to 5.94× on ContractNLI.
+- Mean primary scores were lower by 0.001–0.010 at `k=1`, with the largest decrease on ContractNLI. Within-repeat bootstrap intervals included zero in all three repeats for DailyDialog, ContractNLI, and MultiRC, and in two of three Jigsaw repeats. Intervals are not pooled or adjusted for multiple comparisons.
+- The cached `k=0` path was slower than the baseline on Jigsaw, DailyDialog, and MultiRC, but faster on ContractNLI. Half-sharing was generally between the baseline and `k=1` in latency.
+- The profiler capture has one profiled call per workload and condition. It helps inspect operations, but it is not a substitute for the repeated benchmark latency measurement. GPU utilization is device-wide and sampled about once per second.
 
-Figures: `results/figures/quality_by_condition.png`, `results/figures/latency_p50.png`, and `results/figures/gpu_utilization.png`.
+![Latency across K settings](results/figures/latency_p50.png)
+
+![Quality across K settings](results/figures/quality_by_condition.png)
 
 ## 9. AI use disclosure
 
-**Did this team use AI?** Yes.
+**Did this team use AI?** Yes. The same disclosure appears in the final report appendix.
 
-| Tool | Use | Files or sections affected | Verification |
-| --- | --- | --- | --- |
-| ChatGPT / Codex | Code and notebook preparation/debugging; organizing saved measurements into tables and figures; editing report, slides, and README drafts | Analysis/report notebooks, `results/analysis/`, report, presentation, this README | Parth must review the code and data against the saved run outputs, write the interpretation and conclusions, and revise this disclosure so it matches the actual use and checks performed. |
-
-ChatGPT/Codex assisted with code and notebook preparation and debugging, organized saved measurements into tables and figures, and edited the report, slides, and README. The author must verify each generated item against source files, write the interpretation and conclusions, and revise this disclosure to match the actual tools, uses, and checks.
-
-By submitting, the team confirms that the analysis, interpretations, and conclusions are the student's own and that AI assistance is disclosed. **Use the same disclosure in the final report appendix.**
+> ChatGPT/Codex assisted with code debugging, discovering research, organizing saved measurements into tables and figures, and formatting the report, slides, and GitHub repo README.
 
 ## 10. License and citation
 
-This fork retains the upstream Laya license; see [`LICENSE`](LICENSE). Dataset licenses and citations are listed in the report.
+This fork retains the upstream Laya license; see [`LICENSE`](LICENSE). Dataset license details and source citations are in the report.
 
 ```bibtex
 @misc{shisode2026kstate,

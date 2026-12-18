@@ -55,7 +55,7 @@ This inference-only study measures whether Laya's K-state encoding reduces the l
 - **Code revision used for the reported runs:** `d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458`.
 - **Hardware:** one NVIDIA Tesla T4, FP16, eager backend, ModernBERT SDPA.
 - **Recorded runtime:** the repeat-7 notebook output records Python `3.13.18`, PyTorch `2.14.1+cu130`, CUDA `13.0`, and Transformers `5.24.1`. The archived repeat-5 and repeat-6 bundles do not include a full package lock, so the report does not claim that every historical run used an identical environment.
-- **Environment note:** the reproducibility notebook installs from `requirements.txt`. It pins PyTorch and Transformers to the versions recorded by the T4 run and W&B to the version selected in the current notebook. Each new run saves `pip freeze` in its result ZIP and W&B artifact for generating a complete lock.
+- **Environment note:** `requirements.txt` now contains 702 exact package pins captured from the seed-15/repeat-1 Colab T4 setup before benchmarking; local/editable, Colab-base, and URL-only entries are omitted. This records the current reproducibility environment; repeats 5–7 did not capture full package freezes, so it does not prove every dependency version used for those historical results.
 - **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Raw datasets are not committed.
 - **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments use CC BY-SA 3.0 ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE points to the original task licenses ([FAQ](https://super.gluebenchmark.com/faq/)).
 
@@ -100,7 +100,7 @@ System measurements are logged for all four settings. This table compares the ba
 .
 ├── README.md
 ├── .env.example
-├── requirements.txt                # benchmark dependencies; see environment note above
+├── requirements.txt                # full pinned Colab package snapshot; see environment note above
 ├── requirements-hpml.txt           # current analysis/profiler dependency notes
 ├── configs/
 │   └── k_state_benchmark.json      # model, data, K, and runtime settings; W&B is set in notebook
@@ -127,7 +127,7 @@ System measurements are logged for all four settings. This table compares the ba
 
 ### 6.1 Environment
 
-The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The notebook [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) installs Python packages from `requirements.txt` and records a full `pip freeze` in each result ZIP. Select a compatible Colab GPU/runtime separately; `pip install` does not install Python, CUDA, or GPU hardware.
+The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The notebook [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) installs the exact package pins in `requirements.txt` and records a full `pip freeze` in each result ZIP. This lock was captured from the repeat-1/seed-15 setup, not from historical repeats 5–7. Select a compatible Colab GPU/runtime separately; `pip install` does not install Python, CUDA, or GPU hardware.
 
 ```bash
 git clone https://github.com/21ShisodeParth/laya.git

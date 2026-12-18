@@ -12,7 +12,7 @@
 
 | Item | Link |
 | --- | --- |
-| Public repository | [Laya fork, `feat/k-state-encoding`](https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding) |
+| Public repository | [Laya fork](https://github.com/21ShisodeParth/laya) |
 | W&B project | [Laya K-State Encoding — migrated project](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated) |
 | Public W&B report | [Results and GPU traces](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x) |
 | Report PDF | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) |

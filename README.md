@@ -8,7 +8,7 @@
 
 Because this repository is a fork of Laya, its root also contains the original Laya codebase. Use the links below to find the files added for this HPML/KSE project.
 
-Although the benchmark notebook is a notebook rather than a script, it lives in `scripts/` because it sets up a fresh Colab environment and T4 GPU for running a benchmark repeat.
+Although the benchmark notebook is a notebook rather than a script, it lives in `scripts/` because it prepares a fresh Colab environment for a benchmark repeat; select a T4 GPU in Colab before running it.
 
 | Item | Repository-root path | What it contains |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Although the benchmark notebook is a notebook rather than a script, it lives in 
 | Saved results | [`results/analysis/`](results/analysis/) · [`results/figures/`](results/figures/) · [`results/profiling/`](results/profiling/) | Summaries, charts, and profiling summaries for the reported runs. |
 | Python dependencies | [`requirements.txt`](requirements.txt) | Dependencies installed by the reproducibility notebook. |
 | Final report | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) | Final project report. |
+| Editable report source | [`report_source/Team6_HPML_Final_Report.zip`](report_source/Team6_HPML_Final_Report.zip) | Overleaf source archive and figures for the report PDF. |
 | Final presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) | Final 19-slide presentation. |
 | Project license | [`LICENSE`](LICENSE) | Repository license. |
 
@@ -51,6 +52,7 @@ This inference-only study measures whether Laya's K-state encoding reduces the l
 
 - **Model:** `convaiinnovations/laya` with ModernBERT; inference only, no fine-tuning.
 - **Checkpoint revision:** `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`.
+- **Code revision used for the reported runs:** `d9a78eda0d0fc5bc6f4586ff7f904f2ddc3af458`.
 - **Hardware:** one NVIDIA Tesla T4, FP16, eager backend, ModernBERT SDPA.
 - **Recorded runtime:** the repeat-7 notebook output records Python `3.13.18`, PyTorch `2.14.1+cu130`, CUDA `13.0`, and Transformers `5.24.1`. The archived repeat-5 and repeat-6 bundles do not include a full package lock, so the report does not claim that every historical run used an identical environment.
 - **Environment note:** the reproducibility notebook installs from `requirements.txt`. It pins PyTorch and Transformers to the versions recorded by the T4 run and W&B to the version selected in the current notebook; the earlier run did not capture exact resolved versions for its remaining dependencies, so those keep their declared constraints. Each new run saves `pip freeze` in its result ZIP and W&B artifact for generating a complete lock.
@@ -60,7 +62,7 @@ This inference-only study measures whether Laya's K-state encoding reduces the l
 ## 3. Baseline, bottleneck, and optimization
 
 - **Baseline:** independent inference (`k=n`), where each question has its own state encoding. Mean p50 latency ranged from 51.5 ms on Jigsaw to 3,564.5 ms on ContractNLI.
-- **Bottleneck evidence:** repeated state-side encoding is the targeted workload cost. The profiler provides a workload-specific clue: in the selected ContractNLI trace, the CUDA range, attention time, and matrix-multiply time were lower at `k=1`; the selected Jigsaw and DailyDialog calls did not show the same pattern. These single-call traces do not establish one universal kernel bottleneck.
+- **Profiler evidence:** the report analyzes 16 Chrome traces, with one warm-up and one profiled call for each of four tasks and four settings. From `k=n` to `k=1`, captured CUDA ranges grew on Jigsaw and DailyDialog but fell on ContractNLI and MultiRC. Operator summaries show `k=0` made 12.6–41.6× as many `aten::cat` calls and 6.2–19.1× as many `aten::copy_` calls as baseline. These captures suggest workload-specific explanations; they do not diagnose a universal bottleneck.
 
 | Hypothesis | Optimization | Predicted effect | Measured effect |
 | --- | --- | --- | --- |
@@ -90,7 +92,7 @@ System measurements are logged for all four settings. This table compares the ba
 
 **Measurement method:** three GPU-instrumented runs used repeat IDs 5–7 and sample seeds 16–18. Conditions used paired inputs within each repeat. The posthoc analysis used 1,000 paired document-cluster bootstrap resamples per repeat. Training and validation curves do not apply because the study is inference-only; no hyperparameter sweep was run.
 
-**Headline result:** Fully shared encoding lowered mean p50 latency by 1.11×–5.94× across the four tasks, with small, task-dependent changes in the primary quality scores.
+**Headline result:** Fully shared encoding lowered mean p50 latency by 1.11×–5.94× across the four tasks, with small, task-dependent changes in the primary quality scores. Cached `k=0` scored higher than baseline on DailyDialog and MultiRC, but lower on Jigsaw and ContractNLI.
 
 ## 5. Repository structure
 
@@ -114,6 +116,8 @@ System measurements are logged for all four settings. This table compares the ba
 │   ├── analysis/                 # repeat summaries and bootstrap intervals
 │   ├── figures/                  # latency, quality, and GPU telemetry figures
 │   └── profiling/                # trace index and operator/runtime summaries
+├── report_source/
+│   └── Team6_HPML_Final_Report.zip # Overleaf source bundle for the final report
 └── deliverables/
     ├── Team6_HPML_Final_Report.pdf
     └── Team6_HPML_Final_Presentation.pptx
@@ -123,17 +127,18 @@ System measurements are logged for all four settings. This table compares the ba
 
 ### 6.1 Environment
 
-The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The reproducibility notebook installs from `requirements.txt` and records a full `pip freeze` for each new run; use that capture to generate an exact lock with `scripts/write_requirements_from_results.py`.
+The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The notebook installs Python packages from `requirements.txt` and records a full `pip freeze` in each result ZIP. Select a compatible Colab GPU/runtime separately; `pip install` does not install Python, CUDA, or GPU hardware.
 
 ```bash
 git clone https://github.com/21ShisodeParth/laya.git
 cd laya
-# After the repeat-1 result ZIP is available:
+# After downloading a result ZIP, generate the full package lock:
 python scripts/write_requirements_from_results.py laya_k_state_benchmark_results_repeat1.zip
+# Install that lock only in a matching Python/CUDA Colab runtime:
 python -m pip install -r requirements.txt
 ```
 
-The lock will match the captured Colab Python/CUDA runtime. The notebook itself selects a T4 GPU, installs its required notebook dependencies, records exact versions, and uses the branch commit stored in each run.
+After a run, `scripts/write_requirements_from_results.py` can turn its captured `pip freeze` into a fully pinned package file for subsequent runs. The notebook records the selected runtime and branch commit in the result metadata; choose a T4 GPU in Colab before running it.
 
 ### 6.2 Data
 
@@ -141,7 +146,7 @@ The notebook fetches public dataset files at run time and does not require local
 
 ### 6.3 Baseline and optimized runs
 
-Open [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) in Colab, set the `WANDB_API_KEY` secret, choose a T4 GPU, and run the notebook in order. The default is repeat 1 / sample seed 15. One execution measures the independent baseline (`k=n`), `k=ceil(n/2)`, fully shared (`k=1`), and cached (`k=0`) conditions for all four tasks. A complete run takes about 45 minutes on a T4.
+Open [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) in Colab, set the `WANDB_API_KEY` secret, choose a T4 GPU, and run the notebook in order. The default is repeat 1 / sample seed 15 for a new run; the report’s results use repeats 5–7 / seeds 16–18. One execution measures the independent baseline (`k=n`), `k=ceil(n/2)`, fully shared (`k=1`), and cached (`k=0`) conditions for all four tasks. A complete run takes about 45 minutes on a T4.
 
 The [Colab-openable notebook](https://colab.research.google.com/github/21ShisodeParth/laya/blob/codex/hpml-deliverables/scripts/reproduce_k_state_benchmarks.ipynb) lives in `scripts/`; its reusable data, benchmark, metric, compatibility, and environment helpers live under `src/laya_kstate_repro/`. Bootstrap clustering is a separate posthoc step and is not part of each 45-minute run.
 
@@ -180,7 +185,7 @@ The same sampled documents and prompts are compared across K settings within eac
 - Fully shared encoding reduced mean p50 latency on all four tasks; the speedup ranged from 1.11× on Jigsaw to 5.94× on ContractNLI.
 - Mean primary scores were lower by 0.001–0.010 at `k=1`, with the largest decrease on ContractNLI. Within-repeat bootstrap intervals included zero in all three repeats for DailyDialog, ContractNLI, and MultiRC, and in two of three Jigsaw repeats. Intervals are not pooled or adjusted for multiple comparisons.
 - The cached `k=0` path was slower than the baseline on Jigsaw, DailyDialog, and MultiRC, but faster on ContractNLI. Half-sharing was generally between the baseline and `k=1` in latency.
-- The profiler capture has one profiled call per workload and condition. It helps inspect operations, but it is not a substitute for the repeated benchmark latency measurement. GPU utilization is device-wide and sampled about once per second.
+- The report analyzes 16 workload-condition captures, each with one profiled call after one warm-up. They reveal task-specific operator patterns, but are not a substitute for repeated benchmark latency measurements. GPU utilization is device-wide and sampled about once per second.
 
 ![Latency across K settings](results/figures/latency_p50.png)
 
@@ -190,7 +195,7 @@ The same sampled documents and prompts are compared across K settings within eac
 
 **Did this team use AI?** Yes. The same disclosure appears in the final report appendix.
 
-> ChatGPT/Codex assisted with code debugging, discovering research, organizing saved measurements into tables and figures, and formatting the report, slides, and GitHub repo README.
+> ChatGPT/Codex assisted with code debugging, organizing dependencies and reproducibility scripts (requirements.txt file, configs directory, and scripts directory), discovering sources of relevant research, organizing saved measurements into tables and figures, navigating the original Laya repository, and formatting this final report, the Weights and Biases dashboard, slides, and GitHub repo README.
 
 ## 10. License and citation
 
@@ -202,7 +207,7 @@ This fork retains the upstream Laya license; see [`LICENSE`](LICENSE). Dataset l
   author = {Shisode, Parth},
   year   = {2026},
   note   = {HPML Fall 2026 Final Project, Columbia University},
-  url    = {https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding}
+  url    = {https://github.com/21ShisodeParth/laya}
 }
 ```
 

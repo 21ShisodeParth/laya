@@ -6,13 +6,18 @@
 
 ## HPML/KSE project files
 
-These are the experiment files and submission deliverables added for this project; the rest of this repository contains the original Laya codebase.
+Because this repository is a fork of Laya, its root also contains the original Laya codebase. Use the links below to find the files added for this HPML/KSE project.
+
+Although the benchmark notebook is a notebook rather than a script, it lives in `scripts/` because it sets up a fresh Colab environment and T4 GPU for running a benchmark repeat.
 
 | Item | Repository-root path | What it contains |
 | --- | --- | --- |
 | Benchmark configuration | [`configs/`](configs/) · [`configs/k_state_benchmark.json`](configs/k_state_benchmark.json) | Model, datasets, K settings, and W&B destination. |
 | Benchmark notebook and scripts | [`scripts/`](scripts/) · [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) | One complete GPU-instrumented repeat, plus validation and environment-lock helpers. |
+| KSE implementation | [`laya/k_state.py`](laya/k_state.py) · [`laya/agent.py`](laya/agent.py) · [`bench/`](bench/) | K-State inference implementation and benchmark entry points. |
 | Reusable benchmark code | [`src/laya_kstate_repro/`](src/laya_kstate_repro/) | Data loading, benchmark execution, metrics, compatibility, and runtime capture. |
+| Supporting notebooks | [`notebooks/k_state_encoding_intro.ipynb`](notebooks/k_state_encoding_intro.ipynb) · [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) | Beginner introduction and posthoc analysis. |
+| Saved results | [`results/analysis/`](results/analysis/) · [`results/figures/`](results/figures/) · [`results/profiling/`](results/profiling/) | Summaries, charts, and profiling summaries for the reported runs. |
 | Python dependencies | [`requirements.txt`](requirements.txt) | Dependencies installed by the reproducibility notebook. |
 | Final report | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) | Final project report. |
 | Final presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) | Final 19-slide presentation. |
@@ -104,7 +109,7 @@ System measurements are logged for all four settings. This table compares the ba
 │   ├── validate_kstate_results.py          # validate a downloaded repeat ZIP
 │   └── write_requirements_from_results.py  # build a full pinned lock from pip freeze
 ├── src/laya_kstate_repro/         # benchmark, metric, compatibility, and environment helpers
-├── notebooks/                    # posthoc, dashboard, and intro notebooks
+├── notebooks/                    # KSE intro and posthoc analysis notebooks
 ├── results/
 │   ├── analysis/                 # repeat summaries and bootstrap intervals
 │   ├── figures/                  # latency, quality, and GPU telemetry figures

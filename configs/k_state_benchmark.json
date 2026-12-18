@@ -1,0 +1,44 @@
+{
+  "grouping_seed": 0,
+  "model_id": "convaiinnovations/laya",
+  "wandb_entity": "parth-s-columbia",
+  "wandb_project": "laya-k-state-encoding-migrated",
+  "wandb_base_url": "https://api.forge.coreweave.com",
+  "head_max_len": 192,
+  "jigsaw_sample_size": 2048,
+  "multirc_max_paragraphs": 128,
+  "daily_dialog_sample_size": 200,
+  "gpu_sample_interval_seconds": 1.0,
+  "bootstrap_analysis": "deferred",
+  "conditions": {
+    "jigsaw": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "daily_dialog": [
+      0,
+      1,
+      11,
+      21
+    ],
+    "contract_nli": [
+      0,
+      1,
+      9,
+      17
+    ]
+  },
+  "attention": {
+    "grouping": "cosine",
+    "within_group": "block_diagonal",
+    "position_mode": "head_local"
+  },
+  "state_token_caps": {
+    "jigsaw": 384,
+    "daily_dialog": 384,
+    "contract_nli": 4096,
+    "multirc": 384
+  }
+}

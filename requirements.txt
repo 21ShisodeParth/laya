@@ -1,0 +1,16 @@
+# Dependencies declared by the executed GPU benchmark notebook (repeat 7 / seed 18).
+# Runtime recorded by that notebook: Python 3.13.18, CUDA 13.0, NVIDIA Tesla T4.
+# It printed exact versions only for PyTorch and Transformers. Other entries below
+# retain the same lower bounds (or unpinned declarations) used by that notebook;
+# their resolved historical versions were not captured in its outputs.
+
+torch==2.14.1+cu130
+transformers==5.24.1
+safetensors>=0.4
+huggingface_hub>=0.20
+scikit-learn>=1.4
+numpy
+pandas
+matplotlib
+wandb
+nvidia-ml-py

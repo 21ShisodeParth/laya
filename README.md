@@ -4,9 +4,29 @@
 > **Semester:** Fall 2026
 > **Team:** 6 — Parth Shisode (pds2144, [@21ShisodeParth](https://github.com/21ShisodeParth))
 
-## Team contribution
+## HPML/KSE project files
 
-**Individual project:** Team 6 consists of Parth Shisode; the project was completed individually.
+These are the experiment files and submission deliverables added for this project; the rest of this repository contains the original Laya codebase.
+
+| Item | Repository-root path | What it contains |
+| --- | --- | --- |
+| Benchmark configuration | [`configs/`](configs/) · [`configs/k_state_benchmark.json`](configs/k_state_benchmark.json) | Model, datasets, K settings, and W&B destination. |
+| Benchmark notebook and scripts | [`scripts/`](scripts/) · [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) | One complete GPU-instrumented repeat, plus validation and environment-lock helpers. |
+| Reusable benchmark code | [`src/laya_kstate_repro/`](src/laya_kstate_repro/) | Data loading, benchmark execution, metrics, compatibility, and runtime capture. |
+| Python dependencies | [`requirements.txt`](requirements.txt) | Benchmark dependencies and versions recorded by the executed seed notebook. |
+| Final report | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) | Final project report. |
+| Final presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) | Final 19-slide presentation. |
+| Project license | [`LICENSE`](LICENSE) | Repository license. |
+
+## Team Information
+
+- **Team ID:** 6
+- **Team name:** Individual project
+- **Member:** Parth Shisode (pds2144, GitHub: [@21ShisodeParth](https://github.com/21ShisodeParth))
+
+### Contribution Statements
+
+- **Parth Shisode:** I implemented the K-state benchmark workflow, ran the four-task evaluations and GPU profiling captures, and assembled the analysis artifacts, report, dashboard, and presentation.
 
 ## Submission links
 
@@ -27,34 +47,41 @@ This inference-only study measures whether Laya's K-state encoding reduces the l
 - **Model:** `convaiinnovations/laya` with ModernBERT; inference only, no fine-tuning.
 - **Checkpoint revision:** `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`.
 - **Hardware:** one NVIDIA Tesla T4, FP16, eager backend, ModernBERT SDPA.
-- **Recorded runtime:** PyTorch `2.14.1+cu130`, CUDA `13.0`. The benchmark archives do not include the exact Transformers version; the separate profiler capture reports Transformers `5.24.1` and is identified separately in the report.
-- **Environment note:** `requirements-hpml.txt` records profiler-confirmed PyTorch and Transformers versions plus analysis dependencies. The benchmark archive omitted its exact Transformers version, so the profiler pin is not represented as the benchmark runtime.
+- **Recorded runtime:** the repeat-7 notebook output records Python `3.13.18`, PyTorch `2.14.1+cu130`, CUDA `13.0`, and Transformers `5.24.1`. The archived repeat-5 and repeat-6 bundles do not include a full package lock, so the report does not claim that every historical run used an identical environment.
+- **Environment note:** `requirements.txt` lists the benchmark notebook's dependencies and pins the two package versions it printed (PyTorch and Transformers). That older run did not capture resolved versions for its other dependencies, so those entries retain the notebook's original constraints rather than claiming to be a complete historical lock. The reproducibility notebook now saves `pip freeze` in each new result ZIP and W&B artifact; use that capture to produce a fully pinned lock for a newly recorded run.
 - **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Raw datasets are not committed.
 - **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments use CC BY-SA 3.0 ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE points to the original task licenses ([FAQ](https://super.gluebenchmark.com/faq/)).
 
 ## 3. Baseline, bottleneck, and optimization
 
-The baseline is independent inference (`k=n`), where each question receives its own state encoding. The comparisons are half-shared (`k=ceil(n/2)`), fully shared (`k=1`), and cached state (`k=0`, a separate path). The optimization hypothesis is that positive-K grouping can reduce repeated state-side encoding work. The profiler report describes a selected ContractNLI trace in which the CUDA range, attention time, and matrix-multiply time are lower at `k=1`; single-call traces for Jigsaw and DailyDialog do not follow the same pattern. These profiler calls are diagnostic, not the benchmark latency measurements. Details and trace links are in the [public report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x) and `results/profiling/`.
+- **Baseline:** independent inference (`k=n`), where each question has its own state encoding. Mean p50 latency ranged from 51.5 ms on Jigsaw to 3,564.5 ms on ContractNLI.
+- **Bottleneck evidence:** repeated state-side encoding is the targeted workload cost. The profiler provides a workload-specific clue: in the selected ContractNLI trace, the CUDA range, attention time, and matrix-multiply time were lower at `k=1`; the selected Jigsaw and DailyDialog calls did not show the same pattern. These single-call traces do not establish one universal kernel bottleneck.
+
+| Hypothesis | Optimization | Predicted effect | Measured effect |
+| --- | --- | --- | --- |
+| Grouping questions may reduce repeated state-side encoding while retaining a separate answer path for each question. | Positive-k grouped inference: `k=ceil(n/2)` and `k=1`; cached `k=0` is evaluated as a separate path. | Lower end-to-end p50 latency and peak allocated memory, with task quality measured alongside speed. | `k=1` lowered p50 latency by 1.11×–5.94× across the four tasks; primary scores changed by −0.001 to −0.010. `k=0` was slower than baseline on three tasks and faster on ContractNLI. |
+
+The profiler traces are diagnostic, not the repeated benchmark latency measurements. Details and trace links are in the [public report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x) and [`results/profiling/`](results/profiling/).
 
 ## 4. Results summary
 
 Three benchmark runs were completed: repeat IDs 5–7, with sample seeds 16–18. Values below are means across repeat-level summaries; `k=1` quality changes are paired against the independent baseline. See the [full analysis CSVs](results/analysis/) and [public W&B report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x).
 
-| Benchmark | Quality, `k=n` → `k=1` | p50 latency (ms), `k=n` → `k=1` | Speedup |
-| --- | ---: | ---: | ---: |
-| Jigsaw · mean ROC-AUC | 0.961 → 0.957 (−0.004) | 51.5 → 46.4 | 1.11× |
-| DailyDialog · positive-class question F1 | 0.224 → 0.221 (−0.003) | 251.0 → 85.1 | 2.95× |
-| ContractNLI · macro-F1 | 0.317 → 0.307 (−0.010) | 3,564.5 → 600.2 | 5.94× |
-| MultiRC · F1a | 0.613 → 0.612 (−0.001) | 1,331.2 → 470.2 | 2.83× |
+| Benchmark | Quality, `k=n` → `k=1` | p50 latency (ms), `k=n` → `k=1` | Speedup | Source |
+| --- | ---: | ---: | ---: | --- |
+| Jigsaw · mean ROC-AUC | 0.961 → 0.957 (−0.004) | 51.5 → 46.4 | 1.11× | [`three_repeat_summary.csv`](results/analysis/three_repeat_summary.csv) |
+| DailyDialog · positive-class question F1 | 0.224 → 0.221 (−0.003) | 251.0 → 85.1 | 2.95× | [`three_repeat_summary.csv`](results/analysis/three_repeat_summary.csv) |
+| ContractNLI · macro-F1 | 0.317 → 0.307 (−0.010) | 3,564.5 → 600.2 | 5.94× | [`three_repeat_summary.csv`](results/analysis/three_repeat_summary.csv) |
+| MultiRC · F1a | 0.613 → 0.612 (−0.001) | 1,331.2 → 470.2 | 2.83× | [`three_repeat_summary.csv`](results/analysis/three_repeat_summary.csv) |
 
 System measurements are logged for all four settings. This table compares the baseline and `k=1`; memory is peak PyTorch allocated memory (p95), and GPU utilization is device-wide mean utilization from approximately one-second sampling.
 
-| Benchmark | Decisions/s, `k=n` → `k=1` | Allocated GiB, `k=n` → `k=1` | GPU util. %, `k=n` → `k=1` | Device VRAM p95 GiB, `k=n` → `k=1` |
-| --- | ---: | ---: | ---: | ---: |
-| Jigsaw | 90.8 → 115.8 | 2.32 → 2.24 | 51.0 → 48.4 | 7.79 → 7.79 |
-| DailyDialog | 78.7 → 241.3 | 2.47 → 2.26 | 76.2 → 70.1 | 7.80 → 7.80 |
-| ContractNLI | 3.8 → 24.0 | 5.38 → 4.06 | 99.1 → 93.6 | 12.34 → 12.34 |
-| MultiRC | 35.9 → 102.1 | 3.92 → 3.18 | 95.7 → 79.6 | 12.42 → 12.42 |
+| Benchmark | Decisions/s, `k=n` → `k=1` | Allocated GiB, `k=n` → `k=1` | GPU util. %, `k=n` → `k=1` | Device VRAM p95 GiB, `k=n` → `k=1` | Source |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Jigsaw | 90.8 → 115.8 | 2.32 → 2.24 | 51.0 → 48.4 | 7.79 → 7.79 | [`performance_by_repeat.csv`](results/analysis/performance_by_repeat.csv), [`gpu_utilization_by_repeat.csv`](results/analysis/gpu_utilization_by_repeat.csv) |
+| DailyDialog | 78.7 → 241.3 | 2.47 → 2.26 | 76.2 → 70.1 | 7.80 → 7.80 | [`performance_by_repeat.csv`](results/analysis/performance_by_repeat.csv), [`gpu_utilization_by_repeat.csv`](results/analysis/gpu_utilization_by_repeat.csv) |
+| ContractNLI | 3.8 → 24.0 | 5.38 → 4.06 | 99.1 → 93.6 | 12.34 → 12.34 | [`performance_by_repeat.csv`](results/analysis/performance_by_repeat.csv), [`gpu_utilization_by_repeat.csv`](results/analysis/gpu_utilization_by_repeat.csv) |
+| MultiRC | 35.9 → 102.1 | 3.92 → 3.18 | 95.7 → 79.6 | 12.42 → 12.42 | [`performance_by_repeat.csv`](results/analysis/performance_by_repeat.csv), [`gpu_utilization_by_repeat.csv`](results/analysis/gpu_utilization_by_repeat.csv) |
 
 **Measurement method:** three GPU-instrumented runs used repeat IDs 5–7 and sample seeds 16–18. Conditions used paired inputs within each repeat. The posthoc analysis used 1,000 paired document-cluster bootstrap resamples per repeat. Training and validation curves do not apply because the study is inference-only; no hyperparameter sweep was run.
 
@@ -66,10 +93,18 @@ System measurements are logged for all four settings. This table compares the ba
 .
 ├── README.md
 ├── .env.example
-├── requirements-hpml.txt
+├── requirements.txt                # benchmark dependencies; see environment note above
+├── requirements-hpml.txt           # current analysis/profiler dependency notes
+├── configs/
+│   └── k_state_benchmark.json      # model, data, K settings, and W&B destination
 ├── laya/                         # Laya source and KSE implementation
 ├── bench/                        # profiling / benchmark helpers
-├── notebooks/                    # benchmark, posthoc, dashboard, intro notebooks
+├── scripts/
+│   ├── reproduce_k_state_benchmarks.ipynb # one complete GPU-instrumented repeat
+│   ├── validate_kstate_results.py          # validate a downloaded repeat ZIP
+│   └── write_requirements_from_results.py  # build a full pinned lock from pip freeze
+├── src/laya_kstate_repro/         # benchmark, metric, compatibility, and environment helpers
+├── notebooks/                    # posthoc, dashboard, and intro notebooks
 ├── results/
 │   ├── analysis/                 # repeat summaries and bootstrap intervals
 │   ├── figures/                  # latency, quality, and GPU telemetry figures
@@ -79,22 +114,59 @@ System measurements are logged for all four settings. This table compares the ba
     └── Team6_HPML_Final_Presentation.pptx
 ```
 
-## 6. How to reproduce
+## 6. How to Reproduce
 
-1. Open [`notebooks/reproduce_k_state_benchmarks.ipynb`](notebooks/reproduce_k_state_benchmarks.ipynb) in Colab, select a GPU runtime, and run the notebook. Each execution produces one repeat ZIP; set the repeat ID and sample seed together.
-2. To reproduce the posthoc tables and paired bootstrap intervals without rerunning inference, open [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) and upload the three benchmark result ZIPs.
-3. Open [`notebooks/k_state_encoding_intro.ipynb`](notebooks/k_state_encoding_intro.ipynb) for the small beginner run. Use [`notebooks/create_laya_wandb_report.ipynb`](notebooks/create_laya_wandb_report.ipynb) to build the W&B report.
-4. Chrome trace JSON files are attached to the profiler artifact on the W&B report run; open them with [Perfetto](https://ui.perfetto.dev/).
+### 6.1 Environment
 
-Colab authentication uses the `WANDB_API_KEY` secret. Never commit a real key. The benchmark archives record PyTorch/CUDA/GPU details but omit the benchmark Transformers version, which limits exact environment reproduction; the separate profiler version is not substituted for it.
+The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The executed seed notebook did not capture exact versions for its remaining dependencies, so `requirements.txt` preserves its dependency declarations and labels the missing historical pins. The reproducibility notebook records a full `pip freeze` for subsequent runs, which can be used to generate an exact lock with `scripts/write_requirements_from_results.py`.
+
+```bash
+git clone https://github.com/21ShisodeParth/laya.git
+cd laya
+# After the repeat-1 result ZIP is available:
+python scripts/write_requirements_from_results.py laya_k_state_benchmark_results_repeat1.zip
+python -m pip install -r requirements.txt
+```
+
+The lock will match the captured Colab Python/CUDA runtime. The notebook itself selects a T4 GPU, installs its required notebook dependencies, records exact versions, and uses the branch commit stored in each run.
+
+### 6.2 Data
+
+The notebook fetches public dataset files at run time and does not require local datasets or checkpoints. It uses a seeded sample of up to 2,048 labeled Jigsaw test comments and 200 DailyDialog validation conversations, the full ContractNLI test split, and a fixed sorted sample of up to 128 MultiRC validation paragraphs. Dataset sources and licenses are listed in [Model and setup](#2-model-and-setup).
+
+### 6.3 Baseline and optimized runs
+
+Open [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) in Colab, set the `WANDB_API_KEY` secret, choose a T4 GPU, and run the notebook in order. The default is repeat 1 / sample seed 15. One execution measures the independent baseline (`k=n`), `k=ceil(n/2)`, fully shared (`k=1`), and cached (`k=0`) conditions for all four tasks. A complete run takes about 45 minutes on a T4.
+
+The [Colab-openable notebook](https://colab.research.google.com/github/21ShisodeParth/laya/blob/codex/hpml-deliverables/scripts/reproduce_k_state_benchmarks.ipynb) lives in `scripts/`; its reusable data, benchmark, metric, compatibility, and environment helpers live under `src/laya_kstate_repro/`. Bootstrap clustering is a separate posthoc step and is not part of each 45-minute run.
+
+### 6.4 Evaluation
+
+The benchmark notebook exports predictions, per-question scores, per-document latency, system samples, model/config metadata, sample IDs, and the package snapshot. Validate the bundle with:
+
+```bash
+python scripts/validate_kstate_results.py laya_k_state_benchmark_results_repeat1.zip
+```
+
+For paired document-cluster bootstrap intervals and report figures, use [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) with the three repeat ZIPs. This step does not rerun inference.
+
+### 6.5 Profiling
+
+The recorded PyTorch Chrome traces are linked from the [W&B report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x). Download a trace JSON and open it in [Perfetto](https://ui.perfetto.dev/). These diagnostic captures are separate from repeated latency measurements.
+
+### 6.6 Quickstart: headline result
+
+The headline comparison can be reproduced from the notebook on a Colab T4 in about 45 minutes. Set `WANDB_API_KEY` under Colab **Secrets**, enable notebook access, then open the notebook link in §6.3 and run all cells. It downloads one ZIP containing the raw run data when complete.
+
+**Checkpoints:** not needed; the notebook resolves the public pretrained Laya checkpoint revision and records it in the run metadata.
 
 ## 7. Experiment tracking
 
 - **Platform:** CoreWeave Forge / Weights & Biases.
 - **Project:** [Laya K-State Encoding — migrated project](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated).
 - **Public report:** [Results and GPU traces](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x).
-- **Migrated benchmark runs:** repeat 5 / seed 16 [`bhrn0ua1`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/bhrn0ua1); repeat 6 / seed 17 [`53vjwgup`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/53vjwgup); repeat 7 / seed 18 [`cikbf29r`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/cikbf29r).
-- **Logged:** run configuration, task quality, latency, throughput, PyTorch memory, one-second device GPU utilization and VRAM samples, raw benchmark artifacts, posthoc summaries, paired bootstrap intervals, figures, and profiler traces. No training curves or sweep results apply.
+- **Migrated benchmark runs:** repeat 5 / seed 16 [`bhrn0ua1`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/bhrn0ua1); repeat 6 / seed 17 [`53vjwgup`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/53vjwgup); repeat 7 / seed 18 [`cikbf29r`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/cikbf29r). Runs include independent baseline and optimized conditions, tagged for comparison.
+- **Logged:** run configuration, task quality, latency, throughput, PyTorch memory, one-second device GPU utilization and VRAM samples, raw benchmark artifacts, posthoc summaries, paired bootstrap intervals, figures, and profiler traces. Inference-only work has no training/validation curves; no sweep was run.
 
 ## 8. Correctness, trade-offs, and observations
 

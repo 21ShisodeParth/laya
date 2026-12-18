@@ -1,3 +1,288 @@
+# HPML Final Project: K-State Encoding for Multi-Question Inference with Laya
+
+> **Course:** COMS 6998 High Performance Machine Learning, Columbia University
+> **Semester:** Fall 2026
+> **Team:** 6 — Parth Shisode (pds2144, [@21ShisodeParth](https://github.com/21ShisodeParth))
+
+## Team contribution
+
+**Individual project:** Team 6 consists of Parth Shisode; the project was completed individually.
+
+## Submission links
+
+| Item | Link |
+| --- | --- |
+| Public repository | [Laya fork, `feat/k-state-encoding`](https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding) |
+| W&B project | [Laya K-State Encoding — migrated project](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated) |
+| Public W&B report | [Results and GPU traces](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x) |
+| Report PDF | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) |
+| Presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) |
+
+## 1. Problem statement
+
+This inference-only study measures whether Laya's K-state encoding reduces the latency and memory cost of answering multiple questions about the same text while maintaining task quality. It evaluates Jigsaw, DailyDialog, ContractNLI, and MultiRC.
+
+## 2. Model and setup
+
+- **Model:** `convaiinnovations/laya` with ModernBERT; inference only, no fine-tuning.
+- **Checkpoint revision:** `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`.
+- **Hardware:** one NVIDIA Tesla T4, FP16, eager backend, ModernBERT SDPA.
+- **Recorded runtime:** PyTorch `2.14.1+cu130`, CUDA `13.0`. The benchmark archives do not include the exact Transformers version; the separate profiler capture reports Transformers `5.24.1` and is identified separately in the report.
+- **Environment note:** `requirements-hpml.txt` records profiler-confirmed PyTorch and Transformers versions plus analysis dependencies. The benchmark archive omitted its exact Transformers version, so the profiler pin is not represented as the benchmark runtime.
+- **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Raw datasets are not committed.
+- **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments use CC BY-SA 3.0 ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE points to the original task licenses ([FAQ](https://super.gluebenchmark.com/faq/)).
+
+## 3. Baseline, bottleneck, and optimization
+
+The baseline is independent inference (`k=n`), where each question receives its own state encoding. The comparisons are half-shared (`k=ceil(n/2)`), fully shared (`k=1`), and cached state (`k=0`, a separate path). The optimization hypothesis is that positive-K grouping can reduce repeated state-side encoding work. The profiler report describes a selected ContractNLI trace in which the CUDA range, attention time, and matrix-multiply time are lower at `k=1`; single-call traces for Jigsaw and DailyDialog do not follow the same pattern. These profiler calls are diagnostic, not the benchmark latency measurements. Details and trace links are in the [public report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x) and `results/profiling/`.
+
+## 4. Results summary
+
+Three benchmark runs were completed: repeat IDs 5–7, with sample seeds 16–18. Values below are means across repeat-level summaries; `k=1` quality changes are paired against the independent baseline. See the [full analysis CSVs](results/analysis/) and [public W&B report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x).
+
+| Benchmark | Quality, `k=n` → `k=1` | p50 latency (ms), `k=n` → `k=1` | Speedup |
+| --- | ---: | ---: | ---: |
+| Jigsaw · mean ROC-AUC | 0.961 → 0.957 (−0.004) | 51.5 → 46.4 | 1.11× |
+| DailyDialog · positive-class question F1 | 0.224 → 0.221 (−0.003) | 251.0 → 85.1 | 2.95× |
+| ContractNLI · macro-F1 | 0.317 → 0.307 (−0.010) | 3,564.5 → 600.2 | 5.94× |
+| MultiRC · F1a | 0.613 → 0.612 (−0.001) | 1,331.2 → 470.2 | 2.83× |
+
+System measurements are logged for all four settings. This table compares the baseline and `k=1`; memory is peak PyTorch allocated memory (p95), and GPU utilization is device-wide mean utilization from approximately one-second sampling.
+
+| Benchmark | Decisions/s, `k=n` → `k=1` | Allocated GiB, `k=n` → `k=1` | GPU util. %, `k=n` → `k=1` | Device VRAM p95 GiB, `k=n` → `k=1` |
+| --- | ---: | ---: | ---: | ---: |
+| Jigsaw | 90.8 → 115.8 | 2.32 → 2.24 | 51.0 → 48.4 | 7.79 → 7.79 |
+| DailyDialog | 78.7 → 241.3 | 2.47 → 2.26 | 76.2 → 70.1 | 7.80 → 7.80 |
+| ContractNLI | 3.8 → 24.0 | 5.38 → 4.06 | 99.1 → 93.6 | 12.34 → 12.34 |
+| MultiRC | 35.9 → 102.1 | 3.92 → 3.18 | 95.7 → 79.6 | 12.42 → 12.42 |
+
+**Measurement method:** three GPU-instrumented runs used repeat IDs 5–7 and sample seeds 16–18. Conditions used paired inputs within each repeat. The posthoc analysis used 1,000 paired document-cluster bootstrap resamples per repeat. Training and validation curves do not apply because the study is inference-only; no hyperparameter sweep was run.
+
+**Headline result:** Fully shared encoding lowered mean p50 latency by 1.11×–5.94× across the four tasks, with small, task-dependent changes in the primary quality scores.
+
+## 5. Repository structure
+
+```text
+.
+├── README.md
+├── .env.example
+├── requirements-hpml.txt
+├── laya/                         # Laya source and KSE implementation
+├── bench/                        # profiling / benchmark helpers
+├── notebooks/                    # benchmark, posthoc, dashboard, intro notebooks
+├── results/
+│   ├── analysis/                 # repeat summaries and bootstrap intervals
+│   ├── figures/                  # latency, quality, and GPU telemetry figures
+│   └── profiling/                # trace index and operator/runtime summaries
+└── deliverables/
+    ├── Team6_HPML_Final_Report.pdf
+    └── Team6_HPML_Final_Presentation.pptx
+```
+
+## 6. How to reproduce
+
+1. Open [`notebooks/reproduce_k_state_benchmarks.ipynb`](notebooks/reproduce_k_state_benchmarks.ipynb) in Colab, select a GPU runtime, and run the notebook. Each execution produces one repeat ZIP; set the repeat ID and sample seed together.
+2. To reproduce the posthoc tables and paired bootstrap intervals without rerunning inference, open [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) and upload the three benchmark result ZIPs.
+3. Open [`notebooks/k_state_encoding_intro.ipynb`](notebooks/k_state_encoding_intro.ipynb) for the small beginner run. Use [`notebooks/create_laya_wandb_report.ipynb`](notebooks/create_laya_wandb_report.ipynb) to build the W&B report.
+4. Chrome trace JSON files are attached to the profiler artifact on the W&B report run; open them with [Perfetto](https://ui.perfetto.dev/).
+
+Colab authentication uses the `WANDB_API_KEY` secret. Never commit a real key. The benchmark archives record PyTorch/CUDA/GPU details but omit the benchmark Transformers version, which limits exact environment reproduction; the separate profiler version is not substituted for it.
+
+## 7. Experiment tracking
+
+- **Platform:** CoreWeave Forge / Weights & Biases.
+- **Project:** [Laya K-State Encoding — migrated project](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated).
+- **Public report:** [Results and GPU traces](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x).
+- **Migrated benchmark runs:** repeat 5 / seed 16 [`bhrn0ua1`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/bhrn0ua1); repeat 6 / seed 17 [`53vjwgup`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/53vjwgup); repeat 7 / seed 18 [`cikbf29r`](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/runs/cikbf29r).
+- **Logged:** run configuration, task quality, latency, throughput, PyTorch memory, one-second device GPU utilization and VRAM samples, raw benchmark artifacts, posthoc summaries, paired bootstrap intervals, figures, and profiler traces. No training curves or sweep results apply.
+
+## 8. Correctness, trade-offs, and observations
+
+The same sampled documents and prompts are compared across K settings within each repeat. Bootstrap resampling keeps all decisions for a document together. MultiRC also retains exact match per question (EMq); its primary score is answer-option F1 (F1a).
+
+- Fully shared encoding reduced mean p50 latency on all four tasks; the speedup ranged from 1.11× on Jigsaw to 5.94× on ContractNLI.
+- Mean primary scores were lower by 0.001–0.010 at `k=1`, with the largest decrease on ContractNLI. Within-repeat bootstrap intervals included zero in all three repeats for DailyDialog, ContractNLI, and MultiRC, and in two of three Jigsaw repeats. Intervals are not pooled or adjusted for multiple comparisons.
+- The cached `k=0` path was slower than the baseline on Jigsaw, DailyDialog, and MultiRC, but faster on ContractNLI. Half-sharing was generally between the baseline and `k=1` in latency.
+- The profiler capture has one profiled call per workload and condition. It helps inspect operations, but it is not a substitute for the repeated benchmark latency measurement. GPU utilization is device-wide and sampled about once per second.
+
+![Latency across K settings](results/figures/latency_p50.png)
+
+![Quality across K settings](results/figures/quality_by_condition.png)
+
+## 9. AI use disclosure
+
+**Did this team use AI?** Yes. The same disclosure appears in the final report appendix.
+
+> ChatGPT/Codex assisted with code debugging, discovering research, organizing saved measurements into tables and figures, and formatting the report, slides, and GitHub repo README.
+
+## 10. License and citation
+
+This fork retains the upstream Laya license; see [`LICENSE`](LICENSE). Dataset license details and source citations are in the report.
+
+```bibtex
+@misc{shisode2026kstate,
+  title  = {K-State Encoding for Multi-Question Inference with Laya},
+  author = {Shisode, Parth},
+  year   = {2026},
+  note   = {HPML Fall 2026 Final Project, Columbia University},
+  url    = {https://github.com/21ShisodeParth/laya/tree/feat/k-state-encoding}
+}
+```
+
+**Contact:** [Open a GitHub issue](https://github.com/21ShisodeParth/laya/issues).
+
+---
+
+# Fork experiment: k-state encoding
+
+> This section documents fork-specific experimental code. The upstream Laya README begins below the divider.
+
+---
+
+## Design and implementation
+
+This fork adds an experimental way to encode one state with fewer question-conditioned encoder
+passes. It is isolated from the upstream Laya documentation below. Ordinary `Agent.predict()` and
+`predict_batch()` behavior remains unchanged; use the opt-in `Agent.predict_k_state()` method.
+
+### Concept, visually
+
+Each box below is one encoder pass. `S` is the state; `Qᵢ` is a question head. Lower `k` reuses the state representation across more questions.
+
+```mermaid
+flowchart TB
+  subgraph KN["k = n · one state encoding per question"]
+    S1["S + Q₁"] --> A1["Answer 1"]
+    S2["S + Q₂"] --> A2["Answer 2"]
+    S3["S + Q₃"] --> A3["Answer 3"]
+  end
+  subgraph K2["k = 2 · two groups share two state encodings"]
+    G1["S + Q₁ + Q₂"] --> C1["Answers 1, 2"]
+    G2["S + Q₃"] --> C2["Answer 3"]
+  end
+  subgraph K1["k = 1 · all question heads share one state encoding"]
+    G["S + Q₁ + Q₂ + Q₃"] --> B["Answers 1, 2, 3"]
+  end
+  subgraph K0["k = 0 · state encoded without questions; cached representation reused"]
+    S["S"] --> C["cached state"]
+    C --> H1["Q₁ + cache → Answer 1"]
+    C --> H2["Q₂ + cache → Answer 2"]
+    C --> H3["Q₃ + cache → Answer 3"]
+  end
+```
+
+```text
+Repeated state work:   k=n  ██████████   k=1  ███   k=0  █
+Question-head work:    k=n  █          k=1  █     k=0  █
+                       (illustrative; actual cost depends on sequence lengths and attention)
+```
+
+### Design and current implementation
+
+| area | implementation | status |
+|---|---|---|
+| Question grouping | `laya/k_state.py`: order, seeded random, character-trigram cosine, and bounded exhaustive oracle grouping | Implemented as standalone helpers |
+| Packed sequences | One shared state suffix, per-question marker routing, packed or head-local position IDs, and explicit truncation counts | Implemented as layout helper |
+| Encoder masks | Full and block-diagonal grouped masks; asymmetric query-unaware reference masks with ModernBERT local-window support | Implemented as mask helpers; requires runtime validation on Transformers 5 |
+| K/V cache | `encode_state_kv()` captures post-RoPE K/V per layer; `encode_head_with_state_cache()` reuses them; `encode_query_unaware_reference()` is the one-pass asymmetric reference | Implemented for Transformers 5 ModernBERT SDPA |
+| Agent integration | `Agent.predict_k_state()` dispatches grouped, mask-only k=0, cached k=0, and exact baseline k=n paths | Implemented as an opt-in eager-only API |
+| Layer cutoff | Apply query-unaware masks only in the first L encoder layers | Not implemented |
+| Profiling | `bench/k_state.py` and the submitted capture provide diagnostic T4 traces for the four benchmark workloads and four inference modes | Trace capture and benchmark summaries are in `results/profiling/` and the W&B project |
+
+The `oracle` grouping method is limited to eight questions by default because it enumerates balanced assignments. Cosine grouping uses normalized character trigrams and has no embedding model dependency.
+
+Grouping can keep related questions together so a shared state representation is conditioned by questions with overlapping topics, while separating unrelated questions that might compete for attention or change one another's context. For example, cosine similarity between question-text vectors can form groups of semantically similar questions; this is an experiment to compare against order-based or random grouping, not a guaranteed accuracy improvement.
+
+The mask helpers return boolean masks for correctness experiments; they do not promise a particular SDPA kernel. For a T4 measurement, use the same checkpoint, precision, state and head lengths for every variant. Record the selected attention kernel rather than assuming an explicit mask stays on Flash Attention.
+
+`predict_k_state()` currently requires an eager Hugging Face ModernBERT configured for SDPA under Transformers 5. It does not run prediction hooks, the TileLang backend, or `torch.compile`.
+
+State positions in the cached k=0 path start at zero and head positions start after the cached state. One state cache can therefore serve questions of different lengths. The experimental method is not used by ordinary `predict()` calls.
+
+With `position_mode="head_local"`, every packed head starts its RoPE positions at zero and the shared state starts after the longest head. With `position_mode="packed"`, positions follow the physical concatenation. Because there is one shared state, it cannot take a different position offset for each question.
+
+The layer-cutoff experiment is deferred until full-depth grouped and cached parity has been checked.
+
+```python
+# Experimental grouped encoder rows; every question is still scored independently downstream.
+result = agent.predict_k_state(state, questions, k=2, grouping="cosine",
+                               within_group="block_diagonal")
+
+# k=0 one-pass reference and two-pass reusable state cache.
+reference = agent.predict_k_state(state, questions, k=0, execution="mask_only")
+cached, state_cache = agent.predict_k_state(
+    state, questions, k=0, execution="cached", return_state_cache=True
+)
+# Reuse the same encoded state with another question set. The cache is valid only
+# for the same model and the same effective (post-truncation) state token IDs.
+more_answers = agent.predict_k_state(
+    state, more_questions, k=0, execution="cached", state_cache=state_cache
+)
+```
+
+### Runnable checks
+
+On a CUDA machine with a checkpoint available, inspect the default one-row-per-question
+batching and print the encoder config with:
+
+```bash
+python bench/k_state_baseline.py --model convaiinnovations/laya --device cuda
+```
+
+The script installs a forward pre-hook and reports actual input shapes for one and ten questions.
+It also prints the loaded attention implementation, RoPE config, layer types, and sliding-window
+size so those checkpoint-specific settings are measured rather than inferred.
+
+`python -m pytest tests/test_k_state.py` checks grouping, mask permissions, state truncation, marker
+routing, exact baseline delegation at k=n, and (under Transformers 5) two-pass k=0 parity against
+the asymmetric reference.
+`python tests/test_hooks_api.py` pins the new opt-in method's public signature. The T4 profiling
+harness is `bench/k_state.py`; it sweeps question count, state length, and group count, runs fp16
+CUDA event timing with 10 warmups and 50 timed iterations by default, tracks peak CUDA allocation
+and cached K/V bytes, prints observed SDPA profiler operators, and exports one Chrome trace per
+variant. For a quick smoke profile on a T4, run:
+
+```bash
+python bench/k_state.py --quick
+```
+
+Run the full sweeps with:
+
+```bash
+python bench/k_state.py --output bench/k_state_results.csv --traces bench/traces/k_state
+```
+
+This controlled synthetic encoder uses RoPE and alternating global/local attention masks to
+compare token-compute shapes. It does not use Laya's checkpoint weights or reproduce ModernBERT's
+exact implementation, so use it for harness/kernel-path checks only; accuracy and final latency
+claims require the checkpoint-level parity checks and T4 profiler runs. A checkout without PyTorch
+cannot run the tests or harness; install the project dependencies first.
+
+### Change log
+
+1. Added `laya/k_state.py` with deterministic grouping, packed input layout, ModernBERT full/local
+   attention masks, asymmetric k=0 reference, post-RoPE K/V capture/reuse, marker routing, and cache
+   byte accounting.
+2. Added `DecisionModel.forward_from_hidden()` so packed encoder features can pass through the
+   existing scoring head without changing the ordinary forward path.
+3. Added `Agent.predict_k_state()` as a separate opt-in entry point. `k=None` and `k=n` delegate to
+   `system_one()`; grouped k>=1 and both k=0 modes use the experimental implementation.
+4. Added `tests/test_k_state.py` and pinned the new entry point in `tests/test_hooks_api.py`.
+5. Added `bench/k_state.py` for controlled fp16 CUDA timing, memory/cache accounting, kernel
+   reporting, profiler ranges, and Chrome traces.
+6. Added `bench/k_state_baseline.py` to capture one- and ten-question encoder input shapes and the
+   loaded checkpoint attention configuration.
+7. Documented modes, limits, and current verification status here. Ordinary `predict()` behavior
+   and checkpoint files were not changed.
+8. Tightened input validation so booleans cannot act as integer k values, and made cache reuse
+   reject empty-question calls.
+9. Moved this fork's experiment to the top and separated it from the preserved upstream README.
+
+
+---
+
+# Upstream Laya README
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NandhaKishorM/laya/main/assets/logo-lockup-dark.png" />

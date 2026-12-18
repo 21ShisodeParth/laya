@@ -1,0 +1,17 @@
+# Direct versions observed in the separate T4 profiler capture.
+# The benchmark ZIP metadata records PyTorch/CUDA/GPU but omits the exact
+# Transformers version used by those benchmark sessions.
+torch==2.14.1+cu130
+transformers==5.24.1
+
+# Packages used by the analysis/report notebooks; resolve these in the current
+# Colab runtime when running the notebook. The notebook installs wandb-workspaces.
+numpy
+pandas
+scikit-learn
+matplotlib
+wandb
+wandb-workspaces
+nvidia-ml-py
+safetensors
+huggingface-hub

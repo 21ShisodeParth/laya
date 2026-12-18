@@ -4,6 +4,20 @@
 > **Semester:** Fall 2026
 > **Team:** 6 — Parth Shisode (pds2144, [@21ShisodeParth](https://github.com/21ShisodeParth))
 
+## HPML/KSE project files
+
+These are the experiment files and submission deliverables added for this project; the rest of this repository contains the original Laya codebase.
+
+| Item | Repository-root path | What it contains |
+| --- | --- | --- |
+| Benchmark configuration | [`configs/`](configs/) · [`configs/k_state_benchmark.json`](configs/k_state_benchmark.json) | Model, datasets, K settings, and W&B destination. |
+| Benchmark notebook and scripts | [`scripts/`](scripts/) · [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) | One complete GPU-instrumented repeat, plus validation and environment-lock helpers. |
+| Reusable benchmark code | [`src/laya_kstate_repro/`](src/laya_kstate_repro/) | Data loading, benchmark execution, metrics, compatibility, and runtime capture. |
+| Python dependencies | [`requirements.txt`](requirements.txt) | Benchmark dependencies and versions recorded by the executed seed notebook. |
+| Final report | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) | Final project report. |
+| Final presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) | Final 19-slide presentation. |
+| Project license | [`LICENSE`](LICENSE) | Repository license. |
+
 ## Team Information
 
 - **Team ID:** 6

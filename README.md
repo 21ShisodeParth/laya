@@ -20,6 +20,7 @@ Although the benchmark notebook is a notebook rather than a script, it lives in 
 | Saved results | [`results/analysis/`](results/analysis/) · [`results/figures/`](results/figures/) · [`results/profiling/`](results/profiling/) | Summaries, charts, and profiling summaries for the reported runs. |
 | Python dependencies | [`requirements.txt`](requirements.txt) | Dependencies installed by the reproducibility notebook. |
 | Final report | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) | Final project report. |
+| Editable report source | [`report_source/Team6_HPML_Final_Report.zip`](report_source/Team6_HPML_Final_Report.zip) | Overleaf source archive and figures for the report PDF. |
 | Final presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) | Final 19-slide presentation. |
 | Project license | [`LICENSE`](LICENSE) | Repository license. |
 
@@ -115,6 +116,8 @@ System measurements are logged for all four settings. This table compares the ba
 │   ├── analysis/                 # repeat summaries and bootstrap intervals
 │   ├── figures/                  # latency, quality, and GPU telemetry figures
 │   └── profiling/                # trace index and operator/runtime summaries
+├── report_source/
+│   └── Team6_HPML_Final_Report.zip # Overleaf source bundle for the final report
 └── deliverables/
     ├── Team6_HPML_Final_Report.pdf
     └── Team6_HPML_Final_Presentation.pptx

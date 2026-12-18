@@ -7,7 +7,8 @@
     "document_id": "59edf778a3c08cca",
     "state_tokens": 35,
     "max_len": 539,
-    "trace_file": "traces/jigsaw__cached_k0__k0.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/jigsaw__cached_k0__k0.json"
   },
   {
     "benchmark": "jigsaw",
@@ -17,7 +18,8 @@
     "document_id": "59edf778a3c08cca",
     "state_tokens": 35,
     "max_len": 539,
-    "trace_file": "traces/jigsaw__fully_shared__k1.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/jigsaw__fully_shared__k1.json"
   },
   {
     "benchmark": "jigsaw",
@@ -27,7 +29,8 @@
     "document_id": "59edf778a3c08cca",
     "state_tokens": 35,
     "max_len": 539,
-    "trace_file": "traces/jigsaw__half_shared__k3.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/jigsaw__half_shared__k3.json"
   },
   {
     "benchmark": "jigsaw",
@@ -37,7 +40,8 @@
     "document_id": "59edf778a3c08cca",
     "state_tokens": 35,
     "max_len": 539,
-    "trace_file": "traces/jigsaw__independent__k6.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/jigsaw__independent__k6.json"
   },
   {
     "benchmark": "daily_dialog",
@@ -47,7 +51,8 @@
     "document_id": "dailydialog-validation-221",
     "state_tokens": 24,
     "max_len": 892,
-    "trace_file": "traces/daily_dialog__cached_k0__k0.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/daily_dialog__cached_k0__k0.json"
   },
   {
     "benchmark": "daily_dialog",
@@ -57,7 +62,8 @@
     "document_id": "dailydialog-validation-221",
     "state_tokens": 24,
     "max_len": 892,
-    "trace_file": "traces/daily_dialog__fully_shared__k1.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/daily_dialog__fully_shared__k1.json"
   },
   {
     "benchmark": "daily_dialog",
@@ -67,7 +73,8 @@
     "document_id": "dailydialog-validation-221",
     "state_tokens": 24,
     "max_len": 892,
-    "trace_file": "traces/daily_dialog__half_shared__k11.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/daily_dialog__half_shared__k11.json"
   },
   {
     "benchmark": "daily_dialog",
@@ -77,7 +84,8 @@
     "document_id": "dailydialog-validation-221",
     "state_tokens": 24,
     "max_len": 892,
-    "trace_file": "traces/daily_dialog__independent__k21.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/daily_dialog__independent__k21.json"
   },
   {
     "benchmark": "contract_nli",
@@ -87,7 +95,8 @@
     "document_id": "1",
     "state_tokens": 3254,
     "max_len": 5234,
-    "trace_file": "traces/contract_nli__cached_k0__k0.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/contract_nli__cached_k0__k0.json"
   },
   {
     "benchmark": "contract_nli",
@@ -97,7 +106,8 @@
     "document_id": "1",
     "state_tokens": 3254,
     "max_len": 5234,
-    "trace_file": "traces/contract_nli__fully_shared__k1.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/contract_nli__fully_shared__k1.json"
   },
   {
     "benchmark": "contract_nli",
@@ -107,7 +117,8 @@
     "document_id": "1",
     "state_tokens": 3254,
     "max_len": 5234,
-    "trace_file": "traces/contract_nli__half_shared__k9.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/contract_nli__half_shared__k9.json"
   },
   {
     "benchmark": "contract_nli",
@@ -117,7 +128,8 @@
     "document_id": "1",
     "state_tokens": 3254,
     "max_len": 5234,
-    "trace_file": "traces/contract_nli__independent__k17.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/contract_nli__independent__k17.json"
   },
   {
     "benchmark": "multirc",
@@ -127,7 +139,8 @@
     "document_id": "0",
     "state_tokens": 179,
     "max_len": 1400,
-    "trace_file": "traces/multirc__cached_k0__k0.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/multirc__cached_k0__k0.json"
   },
   {
     "benchmark": "multirc",
@@ -137,7 +150,8 @@
     "document_id": "0",
     "state_tokens": 179,
     "max_len": 1400,
-    "trace_file": "traces/multirc__fully_shared__k1.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/multirc__fully_shared__k1.json"
   },
   {
     "benchmark": "multirc",
@@ -147,7 +161,8 @@
     "document_id": "0",
     "state_tokens": 179,
     "max_len": 1400,
-    "trace_file": "traces/multirc__half_shared__k10.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/multirc__half_shared__k10.json"
   },
   {
     "benchmark": "multirc",
@@ -157,6 +172,7 @@
     "document_id": "0",
     "state_tokens": 179,
     "max_len": 1400,
-    "trace_file": "traces/multirc__independent__k20.json"
+    "trace_archive": "profiler_capture_repeat5.zip",
+    "trace_member": "laya_profiler_capture_repeat5/traces/multirc__independent__k20.json"
   }
 ]

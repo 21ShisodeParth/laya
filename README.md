@@ -12,7 +12,7 @@ Although the benchmark notebook is a notebook rather than a script, it lives in 
 
 | Item | Repository-root path | What it contains |
 | --- | --- | --- |
-| Benchmark configuration | [`configs/`](configs/) · [`configs/k_state_benchmark.json`](configs/k_state_benchmark.json) | Model, datasets, K settings, and W&B destination. |
+| Benchmark configuration | [`configs/`](configs/) · [`configs/k_state_benchmark.json`](configs/k_state_benchmark.json) | Model, datasets, K settings, and sampling/runtime settings; W&B destination is set in the notebook. |
 | Benchmark notebook and scripts | [`scripts/`](scripts/) · [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) | One complete GPU-instrumented repeat, plus validation and environment-lock helpers. |
 | KSE implementation | [`laya/k_state.py`](laya/k_state.py) · [`laya/agent.py`](laya/agent.py) · [`bench/`](bench/) | K-State inference implementation and benchmark entry points. |
 | Reusable benchmark code | [`src/laya_kstate_repro/`](src/laya_kstate_repro/) | Data loading, benchmark execution, metrics, compatibility, and runtime capture. |
@@ -101,7 +101,7 @@ System measurements are logged for all four settings. This table compares the ba
 ├── requirements.txt                # benchmark dependencies; see environment note above
 ├── requirements-hpml.txt           # current analysis/profiler dependency notes
 ├── configs/
-│   └── k_state_benchmark.json      # model, data, K settings, and W&B destination
+│   └── k_state_benchmark.json      # model, data, K, and runtime settings; W&B is set in notebook
 ├── laya/                         # Laya source and KSE implementation
 ├── bench/                        # profiling / benchmark helpers
 ├── scripts/
@@ -143,7 +143,7 @@ The notebook fetches public dataset files at run time and does not require local
 
 Open [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) in Colab, set the `WANDB_API_KEY` secret, choose a T4 GPU, and run the notebook in order. The default is repeat 1 / sample seed 15. One execution measures the independent baseline (`k=n`), `k=ceil(n/2)`, fully shared (`k=1`), and cached (`k=0`) conditions for all four tasks. A complete run takes about 45 minutes on a T4.
 
-The [Colab-openable notebook](https://colab.research.google.com/github/21ShisodeParth/laya/blob/codex/hpml-deliverables/scripts/reproduce_k_state_benchmarks.ipynb) lives in `scripts/`; its reusable data, benchmark, metric, compatibility, and environment helpers live under `src/laya_kstate_repro/`. Bootstrap clustering is a separate posthoc step and is not part of each 45-minute run.
+The [Colab-openable notebook](https://colab.research.google.com/github/21ShisodeParth/laya/blob/main/scripts/reproduce_k_state_benchmarks.ipynb) lives in `scripts/`; its reusable data, benchmark, metric, compatibility, and environment helpers live under `src/laya_kstate_repro/`. Bootstrap clustering is a separate posthoc step and is not part of each 45-minute run.
 
 ### 6.4 Evaluation
 
@@ -157,7 +157,7 @@ For paired document-cluster bootstrap intervals and report figures, use [`notebo
 
 ### 6.5 Profiling
 
-The recorded PyTorch Chrome traces are linked from the [W&B report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x). Download a trace JSON and open it in [Perfetto](https://ui.perfetto.dev/). These diagnostic captures are separate from repeated latency measurements.
+The 16 diagnostic Chrome traces are packaged locally in [`results/profiling/profiler_capture_repeat5.zip`](results/profiling/profiler_capture_repeat5.zip). `results/profiling/trace_index.json` maps each task and K setting to its ZIP member. Extract the archive in `results/profiling/`, then open an extracted JSON file in [Perfetto](https://ui.perfetto.dev/). The traces are also linked from the [W&B report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x). These are single-call diagnostic captures, not repeated benchmark latency measurements.
 
 ### 6.6 Quickstart: headline result
 

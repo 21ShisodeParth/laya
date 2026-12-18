@@ -141,7 +141,7 @@ The notebook fetches public dataset files at run time and does not require local
 
 ### 6.3 Baseline and optimized runs
 
-Open [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) in Colab, set the `WANDB_API_KEY` secret, choose a T4 GPU, and run the notebook in order. The default is repeat 1 / sample seed 15. One execution measures the independent baseline (`k=n`), `k=ceil(n/2)`, fully shared (`k=1`), and cached (`k=0`) conditions for all four tasks. A complete run takes about 45 minutes on a T4.
+Open [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) in Colab. In its W&B setup cell, set `WANDB_ENTITY` and `WANDB_PROJECT`, then add `WANDB_API_KEY` as a Colab Secret. The cell defaults to CoreWeave Forge; set `WANDB_BASE_URL = None` for W&B Cloud. Choose a T4 GPU and run the notebook in order. The default is repeat 1 / sample seed 15. One execution measures the independent baseline (`k=n`), `k=ceil(n/2)`, fully shared (`k=1`), and cached (`k=0`) conditions for all four tasks. A complete run takes about 45 minutes on a T4.
 
 The [Colab-openable notebook](https://colab.research.google.com/github/21ShisodeParth/laya/blob/main/scripts/reproduce_k_state_benchmarks.ipynb) lives in `scripts/`; its reusable data, benchmark, metric, compatibility, and environment helpers live under `src/laya_kstate_repro/`. Bootstrap clustering is a separate posthoc step and is not part of each 45-minute run.
 

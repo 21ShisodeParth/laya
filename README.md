@@ -6,14 +6,19 @@
 
 ## HPML/KSE project files
 
-These are the experiment files and submission deliverables added for this project; the rest of this repository contains the original Laya codebase.
+Because this repository is a fork of Laya, its root also contains the original Laya codebase. Use the links below to find the files added for this HPML/KSE project.
+
+Although the benchmark notebook is a notebook rather than a script, it lives in `scripts/` because it sets up a fresh Colab environment and T4 GPU for running a benchmark repeat.
 
 | Item | Repository-root path | What it contains |
 | --- | --- | --- |
 | Benchmark configuration | [`configs/`](configs/) · [`configs/k_state_benchmark.json`](configs/k_state_benchmark.json) | Model, datasets, K settings, and W&B destination. |
 | Benchmark notebook and scripts | [`scripts/`](scripts/) · [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) | One complete GPU-instrumented repeat, plus validation and environment-lock helpers. |
+| KSE implementation | [`laya/k_state.py`](laya/k_state.py) · [`laya/agent.py`](laya/agent.py) · [`bench/`](bench/) | K-State inference implementation and benchmark entry points. |
 | Reusable benchmark code | [`src/laya_kstate_repro/`](src/laya_kstate_repro/) | Data loading, benchmark execution, metrics, compatibility, and runtime capture. |
-| Python dependencies | [`requirements.txt`](requirements.txt) | Benchmark dependencies and versions recorded by the executed seed notebook. |
+| Supporting notebooks | [`notebooks/k_state_encoding_intro.ipynb`](notebooks/k_state_encoding_intro.ipynb) · [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) | Beginner introduction and posthoc analysis. |
+| Saved results | [`results/analysis/`](results/analysis/) · [`results/figures/`](results/figures/) · [`results/profiling/`](results/profiling/) | Summaries, charts, and profiling summaries for the reported runs. |
+| Python dependencies | [`requirements.txt`](requirements.txt) | Dependencies installed by the reproducibility notebook. |
 | Final report | [`deliverables/Team6_HPML_Final_Report.pdf`](deliverables/Team6_HPML_Final_Report.pdf) | Final project report. |
 | Final presentation | [`deliverables/Team6_HPML_Final_Presentation.pptx`](deliverables/Team6_HPML_Final_Presentation.pptx) | Final 19-slide presentation. |
 | Project license | [`LICENSE`](LICENSE) | Repository license. |
@@ -48,7 +53,7 @@ This inference-only study measures whether Laya's K-state encoding reduces the l
 - **Checkpoint revision:** `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`.
 - **Hardware:** one NVIDIA Tesla T4, FP16, eager backend, ModernBERT SDPA.
 - **Recorded runtime:** the repeat-7 notebook output records Python `3.13.18`, PyTorch `2.14.1+cu130`, CUDA `13.0`, and Transformers `5.24.1`. The archived repeat-5 and repeat-6 bundles do not include a full package lock, so the report does not claim that every historical run used an identical environment.
-- **Environment note:** `requirements.txt` lists the benchmark notebook's dependencies and pins the two package versions it printed (PyTorch and Transformers). That older run did not capture resolved versions for its other dependencies, so those entries retain the notebook's original constraints rather than claiming to be a complete historical lock. The reproducibility notebook now saves `pip freeze` in each new result ZIP and W&B artifact; use that capture to produce a fully pinned lock for a newly recorded run.
+- **Environment note:** the reproducibility notebook installs from `requirements.txt`. It pins PyTorch and Transformers to the versions recorded by the T4 run and W&B to the version selected in the current notebook; the earlier run did not capture exact resolved versions for its remaining dependencies, so those keep their declared constraints. Each new run saves `pip freeze` in its result ZIP and W&B artifact for generating a complete lock.
 - **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Raw datasets are not committed.
 - **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments use CC BY-SA 3.0 ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE points to the original task licenses ([FAQ](https://super.gluebenchmark.com/faq/)).
 
@@ -104,7 +109,7 @@ System measurements are logged for all four settings. This table compares the ba
 │   ├── validate_kstate_results.py          # validate a downloaded repeat ZIP
 │   └── write_requirements_from_results.py  # build a full pinned lock from pip freeze
 ├── src/laya_kstate_repro/         # benchmark, metric, compatibility, and environment helpers
-├── notebooks/                    # posthoc, dashboard, and intro notebooks
+├── notebooks/                    # KSE intro and posthoc analysis notebooks
 ├── results/
 │   ├── analysis/                 # repeat summaries and bootstrap intervals
 │   ├── figures/                  # latency, quality, and GPU telemetry figures
@@ -118,7 +123,7 @@ System measurements are logged for all four settings. This table compares the ba
 
 ### 6.1 Environment
 
-The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The executed seed notebook did not capture exact versions for its remaining dependencies, so `requirements.txt` preserves its dependency declarations and labels the missing historical pins. The reproducibility notebook records a full `pip freeze` for subsequent runs, which can be used to generate an exact lock with `scripts/write_requirements_from_results.py`.
+The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The reproducibility notebook installs from `requirements.txt` and records a full `pip freeze` for each new run; use that capture to generate an exact lock with `scripts/write_requirements_from_results.py`.
 
 ```bash
 git clone https://github.com/21ShisodeParth/laya.git

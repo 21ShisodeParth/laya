@@ -127,7 +127,7 @@ System measurements are logged for all four settings. This table compares the ba
 
 ### 6.1 Environment
 
-The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The notebook installs Python packages from `requirements.txt` and records a full `pip freeze` in each result ZIP. Select a compatible Colab GPU/runtime separately; `pip install` does not install Python, CUDA, or GPU hardware.
+The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The notebook [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) installs Python packages from `requirements.txt` and records a full `pip freeze` in each result ZIP. Select a compatible Colab GPU/runtime separately; `pip install` does not install Python, CUDA, or GPU hardware.
 
 ```bash
 git clone https://github.com/21ShisodeParth/laya.git

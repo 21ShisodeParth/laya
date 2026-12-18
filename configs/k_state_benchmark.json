@@ -1,9 +1,6 @@
 {
   "grouping_seed": 0,
   "model_id": "convaiinnovations/laya",
-  "wandb_entity": "parth-s-columbia",
-  "wandb_project": "laya-k-state-encoding-migrated",
-  "wandb_base_url": "https://api.forge.coreweave.com",
   "head_max_len": 192,
   "jigsaw_sample_size": 2048,
   "multirc_max_paragraphs": 128,

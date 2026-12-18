@@ -34,7 +34,7 @@ This inference-only study measures whether Laya's K-state encoding reduces the l
 - **Checkpoint revision:** `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`.
 - **Hardware:** one NVIDIA Tesla T4, FP16, eager backend, ModernBERT SDPA.
 - **Recorded runtime:** the repeat-7 notebook output records Python `3.13.18`, PyTorch `2.14.1+cu130`, CUDA `13.0`, and Transformers `5.24.1`. The archived repeat-5 and repeat-6 bundles do not include a full package lock, so the report does not claim that every historical run used an identical environment.
-- **Environment note:** the current `requirements-hpml.txt` is not a complete lockfile for the three reported benchmark repeats. The updated repeat notebook records all package versions with `pip freeze` in each new result ZIP and W&B artifact. The root `requirements.txt` is still pending: after the first new run, generate it from that capture before treating the repository as fully reproducible.
+- **Environment note:** `requirements.txt` lists the benchmark notebook's dependencies and pins the two package versions it printed (PyTorch and Transformers). That older run did not capture resolved versions for its other dependencies, so those entries retain the notebook's original constraints rather than claiming to be a complete historical lock. The reproducibility notebook now saves `pip freeze` in each new result ZIP and W&B artifact; use that capture to produce a fully pinned lock for a newly recorded run.
 - **Data:** Jigsaw labeled test sample (up to 2,048 comments), DailyDialog validation sample (up to 200 conversations), all ContractNLI test contracts, and up to 128 MultiRC validation paragraphs. Raw datasets are not committed.
 - **Dataset terms:** Jigsaw labels are CC0; underlying Wikipedia comments use CC BY-SA 3.0 ([Kaggle data page](https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data)). DailyDialog is CC BY-NC-SA 4.0 ([source](https://github.com/yanranli/DailyDialog)). ContractNLI is CC BY 4.0 ([official page](https://stanfordnlp.github.io/contract-nli/)). SuperGLUE points to the original task licenses ([FAQ](https://super.gluebenchmark.com/faq/)).
 
@@ -79,7 +79,7 @@ System measurements are logged for all four settings. This table compares the ba
 .
 ├── README.md
 ├── .env.example
-├── requirements.txt                # generated pinned environment after first repeat-1 run
+├── requirements.txt                # benchmark dependencies; see environment note above
 ├── requirements-hpml.txt           # current analysis/profiler dependency notes
 ├── configs/
 │   └── k_state_benchmark.json      # model, data, K settings, and W&B destination
@@ -104,7 +104,7 @@ System measurements are logged for all four settings. This table compares the ba
 
 ### 6.1 Environment
 
-The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The result ZIPs from repeats 5 and 6 do not contain complete package versions, so a full root `requirements.txt` cannot be reconstructed accurately from those historical ZIPs. The repeat-1 notebook records a full `pip freeze`; after that run, create the root lock before calling the repository fully pinned.
+The reported runs used one NVIDIA Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0, and Transformers 5.24.1. The executed seed notebook did not capture exact versions for its remaining dependencies, so `requirements.txt` preserves its dependency declarations and labels the missing historical pins. The reproducibility notebook records a full `pip freeze` for subsequent runs, which can be used to generate an exact lock with `scripts/write_requirements_from_results.py`.
 
 ```bash
 git clone https://github.com/21ShisodeParth/laya.git

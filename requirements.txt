@@ -1,0 +1,15 @@
+# Dependencies installed by scripts/reproduce_k_state_benchmarks.ipynb.
+# PyTorch and Transformers match the recorded T4 run; W&B matches the SDK pin
+# selected in the current notebook. Other historical resolved versions were not
+# captured, so the remaining entries preserve the notebook's declared bounds.
+
+torch==2.14.1+cu130
+transformers==5.24.1
+wandb==0.31.3
+safetensors>=0.4
+huggingface_hub>=0.20
+scikit-learn>=1.4
+numpy
+pandas
+matplotlib
+nvidia-ml-py

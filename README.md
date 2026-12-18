@@ -65,15 +65,21 @@ System measurements are logged for all four settings. This table compares the ba
 ```text
 .
 ├── README.md
-├── .env.example
-├── requirements-hpml.txt
-├── laya/                         # Laya source and KSE implementation
-├── bench/                        # profiling / benchmark helpers
-├── notebooks/                    # benchmark, posthoc, dashboard, intro notebooks
+├── requirements.txt                 # benchmark environment installed by the notebook
+├── configs/
+│   └── k_state_benchmark.json       # model, data, K, and runtime settings; W&B is set in notebook
+├── laya/                            # Laya source and KSE implementation
+├── bench/                           # profiling / benchmark helpers
+├── scripts/
+│   ├── reproduce_k_state_benchmarks.ipynb # one complete GPU-instrumented repeat
+│   ├── validate_kstate_results.py
+│   └── write_requirements_from_results.py
+├── src/laya_kstate_repro/           # reusable data, benchmark, metric, and runtime helpers
+├── notebooks/                       # KSE introduction and posthoc bootstrap analysis
 ├── results/
-│   ├── analysis/                 # repeat summaries and bootstrap intervals
-│   ├── figures/                  # latency, quality, and GPU telemetry figures
-│   └── profiling/                # trace index and operator/runtime summaries
+│   ├── analysis/                    # repeat summaries and bootstrap intervals
+│   ├── figures/                     # latency, quality, and GPU telemetry figures
+│   └── profiling/                   # operator/runtime summaries and trace archive
 └── deliverables/
     ├── Team6_HPML_Final_Report.pdf
     └── Team6_HPML_Final_Presentation.pptx
@@ -81,12 +87,16 @@ System measurements are logged for all four settings. This table compares the ba
 
 ## 6. How to reproduce
 
-1. Open [`notebooks/reproduce_k_state_benchmarks.ipynb`](notebooks/reproduce_k_state_benchmarks.ipynb) in Colab, select a GPU runtime, and run the notebook. Each execution produces one repeat ZIP; set the repeat ID and sample seed together.
-2. To reproduce the posthoc tables and paired bootstrap intervals without rerunning inference, open [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) and upload the three benchmark result ZIPs.
-3. Open [`notebooks/k_state_encoding_intro.ipynb`](notebooks/k_state_encoding_intro.ipynb) for the small beginner run. Use [`notebooks/create_laya_wandb_report.ipynb`](notebooks/create_laya_wandb_report.ipynb) to build the W&B report.
-4. Chrome trace JSON files are attached to the profiler artifact on the W&B report run; open them with [Perfetto](https://ui.perfetto.dev/).
+1. Open [`scripts/reproduce_k_state_benchmarks.ipynb`](scripts/reproduce_k_state_benchmarks.ipynb) in Colab, select a T4 GPU runtime, and run the notebook. It starts at repeat 1 / sample seed 15; update both values together for another repeat. A complete four-task run takes about 45 minutes.
+2. In the notebook’s W&B cell, enter your `WANDB_ENTITY` and `WANDB_PROJECT`, add `WANDB_API_KEY` as a Colab Secret, and leave `WANDB_BASE_URL = None` for W&B Cloud. Set the Forge endpoint only when using CoreWeave Forge. These W&B destination settings are notebook inputs; they are not stored in `configs/k_state_benchmark.json`.
+3. For paired document-cluster bootstrap intervals and report figures without rerunning inference, use [`notebooks/laya_posthoc_bootstrap.ipynb`](notebooks/laya_posthoc_bootstrap.ipynb) and upload the three benchmark result ZIPs. For a short conceptual introduction, use [`notebooks/k_state_encoding_intro.ipynb`](notebooks/k_state_encoding_intro.ipynb).
+4. The [Colab-openable benchmark notebook](https://colab.research.google.com/github/21ShisodeParth/laya/blob/feat/k-state-encoding/scripts/reproduce_k_state_benchmarks.ipynb) and reusable helpers under [`src/laya_kstate_repro/`](src/laya_kstate_repro/) are on the `feat/k-state-encoding` branch.
 
-Colab authentication uses the `WANDB_API_KEY` secret. Never commit a real key. The benchmark archives record PyTorch/CUDA/GPU details but omit the benchmark Transformers version, which limits exact environment reproduction; the separate profiler version is not substituted for it.
+Colab authentication uses the `WANDB_API_KEY` secret. Never commit a real key. The benchmark archive records the selected runtime and a package snapshot; raw datasets and checkpoints are downloaded at run time and are not committed.
+
+### 6.1 Profiling traces
+
+The 16 diagnostic Chrome traces are included in [`results/profiling/profiler_capture_repeat5.zip`](results/profiling/profiler_capture_repeat5.zip). `results/profiling/trace_index.json` maps each workload and K setting to its ZIP member. Extract the archive in `results/profiling/`, then open an extracted JSON file in [Perfetto](https://ui.perfetto.dev/). The same traces are linked from the [public W&B report](https://forge.coreweave.com/wandb/parth-s-columbia/laya-k-state-encoding-migrated/reports/Laya-K-State-Encoding-%7C-Results-and-GPU-traces--VmlldzoxODQ0Nzc1MQ==?accessToken=jd59qs79lne37hzrjh9syfuyyptxyie3ta90bvpedwfa8w203kcv1n9qbam12p0x). These are single-call diagnostic captures, not repeated benchmark latency measurements.
 
 ## 7. Experiment tracking
 
